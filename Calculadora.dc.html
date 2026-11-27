@@ -759,9 +759,8 @@ class Component extends DCLogic {
       h("span", { style: { font: (o.strong ? "800 17px" : "700 12.5px") + " Nunito", color: o.valueColor || "#111" } }, value)); };
     return h("div", { style: { marginTop: "14px", padding: "13px 14px", borderRadius: "10px", border: "1px solid #C3E7D2", background: "#F3FBF6" } },
       h("div", { style: { font: "800 10.5px Nunito", letterSpacing: ".05em", textTransform: "uppercase", color: "#146b3d", marginBottom: "9px" } }, "Total de todos los productos"),
-      row("Precio full total sin IVA", U.money(fullTotal)),
+      row("Precio full total con IVA", U.money(Math.round(fullTotal * (1 + window.PC.config.iva)))),
       row("Descuento total", discPct > 0 ? "−" + discPct + "%" : "0%", { labelColor: "#1b8f51", valueColor: "#1b8f51" }),
-      row("Precio final sin IVA", U.money(finalSinIVA)),
       h("div", { style: { height: "1px", background: "#C3E7D2", margin: "6px 0" } }),
       row("Precio final con IVA", U.money(finalConIVA), { strong: true, labelColor: "#146b3d", valueColor: "#1b8f51" }));
   }
