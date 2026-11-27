@@ -741,10 +741,10 @@ class Component extends DCLogic {
         s.products.map((p, i) => this.renderProductConfig(p, i, data)),
         isPkg ? h("button", { onClick: () => this.addProduct(), disabled: s.products.length >= 4, style: { width: "100%", padding: "10px", borderRadius: "8px", border: "1px dashed #9ED3B4", background: "#EAF7F0", color: "#146b3d", fontWeight: 700, fontSize: "13px", opacity: s.products.length >= 4 ? .5 : 1 } }, "+ Agregar producto al paquete") : null,
         isPkg && s.products.length < 2 ? h("div", { style: { marginTop: "8px", font: "600 12px Nunito", color: "#C58A1A" } }, "El paquete requiere mínimo 2 productos.") : null,
-        isPkg ? this.productsTotalSummary(data) : null));
+        !isVs ? this.productsTotalSummary(data) : null));
   }
 
-  // Resumen de totales del paquete: precio full (sin descuentos) de todos los
+  // Resumen de totales (Individual y Paquete; no en VS): precio full (sin descuentos) de todos los
   // productos, % de descuento total (zona + promociones + promo de paquete) y
   // precio final. Usa los mismos valores que la propuesta (data.items / data.pkg).
   productsTotalSummary(data) {
