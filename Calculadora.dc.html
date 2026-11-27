@@ -740,7 +740,30 @@ class Component extends DCLogic {
       h("div", null,
         s.products.map((p, i) => this.renderProductConfig(p, i, data)),
         isPkg ? h("button", { onClick: () => this.addProduct(), disabled: s.products.length >= 4, style: { width: "100%", padding: "10px", borderRadius: "8px", border: "1px dashed #9ED3B4", background: "#EAF7F0", color: "#146b3d", fontWeight: 700, fontSize: "13px", opacity: s.products.length >= 4 ? .5 : 1 } }, "+ Agregar producto al paquete") : null,
-        isPkg && s.products.length < 2 ? h("div", { style: { marginTop: "8px", font: "600 12px Nunito", color: "#C58A1A" } }, "El paquete requiere mínimo 2 productos.") : null));
+        isPkg && s.products.length < 2 ? h("div", { style: { marginTop: "8px", font: "600 12px Nunito", color: "#C58A1A" } }, "El paquete requiere mínimo 2 productos.") : null,
+        isPkg ? this.productsTotalSummary(data) : null));
+  }
+
+  // Resumen de totales del paquete: precio full (sin descuentos) de todos los
+  // productos, % de descuento total (zona + promociones + promo de paquete) y
+  // precio final. Usa los mismos valores que la propuesta (data.items / data.pkg).
+  productsTotalSummary(data) {
+    const h = React.createElement, U = window.PC.utils;
+    const listPriceOf = (r) => (r.zoneListPrice && r.zoneListPrice > r.finalPrice) ? r.zoneListPrice : r.originalPrice;
+    const fullTotal = data.items.reduce((sum, it) => sum + listPriceOf(it.result), 0);
+    const finalSinIVA = data.pkg ? data.pkg.calc.total : data.items.reduce((sum, it) => sum + it.result.finalPrice, 0);
+    const finalConIVA = data.pkg ? data.pkg.calc.totalIVA : data.items.reduce((sum, it) => sum + it.result.finalPriceIVA, 0);
+    const discPct = fullTotal > 0 ? Math.round((fullTotal - finalSinIVA) / fullTotal * 100) : 0;
+    const row = (label, value, o) => { o = o || {}; return h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px", marginBottom: "4px" } },
+      h("span", { style: { font: (o.strong ? "800 12px" : "600 11.5px") + " Nunito", color: o.labelColor || "#4A4A52" } }, label),
+      h("span", { style: { font: (o.strong ? "800 17px" : "700 12.5px") + " Nunito", color: o.valueColor || "#111" } }, value)); };
+    return h("div", { style: { marginTop: "14px", padding: "13px 14px", borderRadius: "10px", border: "1px solid #C3E7D2", background: "#F3FBF6" } },
+      h("div", { style: { font: "800 10.5px Nunito", letterSpacing: ".05em", textTransform: "uppercase", color: "#146b3d", marginBottom: "9px" } }, "Total de todos los productos"),
+      row("Precio full total sin IVA", U.money(fullTotal)),
+      row("Descuento total", discPct > 0 ? "−" + discPct + "%" : "0%", { labelColor: "#1b8f51", valueColor: "#1b8f51" }),
+      row("Precio final sin IVA", U.money(finalSinIVA)),
+      h("div", { style: { height: "1px", background: "#C3E7D2", margin: "6px 0" } }),
+      row("Precio final con IVA", U.money(finalConIVA), { strong: true, labelColor: "#146b3d", valueColor: "#1b8f51" }));
   }
 
   // Combinación personalizada de paquetes ("Cobertura: Personalizado").
