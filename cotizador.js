@@ -131,10 +131,13 @@ window.PC.Cotizador = (function () {
     return Object.keys(C.productMeta).map(productConfig).filter(pc => !pc.disabled);
   }
 
-  // Periodos: [{ value, label, months }]
-  function periodos() {
+  // Periodos: [{ value, label, months }]. Los periodos con onlyProducts
+  // (ej. Bimestral) solo salen si se pasa uno de esos productos.
+  function periodos(productId) {
     const P = window.PC.pricingData.PERIODS;
-    return Object.keys(P).map(k => ({ value: k, label: P[k].label, months: P[k].months }));
+    return Object.keys(P)
+      .filter(k => !P[k].onlyProducts || (productId && P[k].onlyProducts.indexOf(productId) >= 0))
+      .map(k => ({ value: k, label: P[k].label, months: P[k].months }));
   }
 
   // Estado -> zona de precios (CDMX_EDOMEX, JALISCO_NL o RESTO).

@@ -23,6 +23,8 @@ window.PC.pricingData = (function () {
   // la vigencia). Ningún periodo lo usa por ahora (se retiró la Promo 7 meses).
   const PERIODS = {
     mensual:    { label: "Mensual",       months: 1 },
+    // onlyProducts: el periodo solo se ofrece para esos productos.
+    bimestral:  { label: "Bimestral",     months: 2, onlyProducts: ["oportunidades"] },
     trimestral: { label: "Trimestral",    months: 3 },
     semestral:  { label: "Semestral",     months: 6 },
     anual:      { label: "Anual",         months: 12 }

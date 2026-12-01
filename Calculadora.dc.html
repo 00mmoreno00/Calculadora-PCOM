@@ -282,6 +282,8 @@ class Component extends DCLogic {
       showDiscountPct: false,
       // Promo del mes (descuento adicional, solo periodo anual).
       monthlyPromoOn: false,
+      // Bonificación de Dic (solo Oportunidades + Bimestral, sin descuento).
+      decBonusOn: false,
       // Muestra "X% de descuento por zona" en el recuadro Promo de la tarjeta
       // (solo texto: el descuento de zona ya viene aplicado en el precio).
       showZoneDiscount: false,
@@ -460,7 +462,7 @@ class Component extends DCLogic {
       const extra = result.appliedPromotion ? (result.appliedPromotion.extraMonths || 0) : 0;
       const bonusMonths = (window.PC.pricingData.PERIODS[p.period] || {}).bonusMonths || 0;
       const end = start ? window.PC.utils.addMonths(start, result.months + extra + bonusMonths) : null;
-      return { cfg, result, promoEval, validation, start, end, extraMonths: extra, bonusMonths };
+      return { cfg, result, promoEval, validation, start, end, extraMonths: extra, bonusMonths, decBonus: this.isDecBonusOn(p) };
     });
 
     // Promo a nivel paquete
@@ -868,8 +870,11 @@ class Component extends DCLogic {
     const item = data.items[idx];
     const vsTag = s.mode === "vs" ? (idx === 0 ? "A" : "B") : null;
     const productOpts = this.productOpts();
-    const periodOpts = Object.keys(D.PERIODS)
-      .map(k => ({ value: k, label: D.PERIODS[k].label }));
+    // Periodos que ofrece este producto (Bimestral solo en Oportunidades).
+    const periodOpts = window.PC.Cotizador.periodos(p.productId);
+    // Vigencia de la cortesía: solo periodos generales.
+    const promoPeriodOpts = window.PC.Cotizador.periodos();
+    const DB = window.PC.config.decemberBonus;
 
     const conditional = [];
     if (p.productId === "elite") {
@@ -913,8 +918,19 @@ class Component extends DCLogic {
           h("span", { style: { font: "700 13px Nunito", color: complete ? "#16763F" : "#6B6B73" } }, complete ? "Completo" : "Incompleto")),
         (s.mode === "paquete" && s.products.length > 1) ? h("button", { onClick: () => this.removeProduct(idx), style: { border: "none", background: "none", color: "#D7373F", fontWeight: 700, fontSize: "12px" } }, "Quitar") : null),
 
-      this.field("Producto", this.select(p.productId, v => { const patch = { productId: v, customPackages: [], customPickValue: "", customPickQty: 1 }; this.updateProduct(idx, patch); }, productOpts)),
-      this.field("Periodo", this.select(p.period, v => this.updateProduct(idx, v === "anual" ? { period: v } : { period: v, monthlyPromoOn: false }), periodOpts)),
+      this.field("Producto", this.select(p.productId, v => {
+        const patch = { productId: v, customPackages: [], customPickValue: "", customPickQty: 1 };
+        // Si el periodo actual no existe para el nuevo producto (ej. Bimestral), vuelve a Anual.
+        if (!window.PC.Cotizador.periodos(v).some(o => o.value === p.period)) patch.period = "anual";
+        if (v !== DB.productId) patch.decBonusOn = false;
+        this.updateProduct(idx, patch);
+      }, productOpts)),
+      this.field("Periodo", this.select(p.period, v => {
+        const patch = { period: v };
+        if (v !== "anual") patch.monthlyPromoOn = false;
+        if (v !== DB.period) patch.decBonusOn = false;
+        this.updateProduct(idx, patch);
+      }, periodOpts)),
       this.field("Inventario del cliente", h("div", null,
         h("input", { type: "number", min: "0", max: invLim && invLim.max != null ? String(invLim.max) : undefined, style: this.st.input, value: p.inventory, placeholder: "Ej. 250", onChange: e => this.updateProduct(idx, { inventory: e.target.value }) }),
         invLim ? h("div", { style: { font: "500 11px Nunito", color: invBad ? "#C0392B" : "#6B6B73", marginTop: "5px" } }, invHint) : null)),
@@ -925,6 +941,12 @@ class Component extends DCLogic {
       p.period === "anual" ? h("div", { style: { marginBottom: "13px", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "8px", border: "1px solid " + (p.monthlyPromoOn ? "#1b8f51" : "#D0D0D8"), background: p.monthlyPromoOn ? "#F3FBF6" : "#fff" } },
         h("span", { style: { font: "700 12.5px Nunito", color: "#2A2A2E" } }, window.PC.config.monthlyPromo.label + " (" + window.PC.config.monthlyPromo.pct + "% adicional)"),
         this.toggleSwitch(p.monthlyPromoOn, () => this.updateProduct(idx, { monthlyPromoOn: !p.monthlyPromoOn }))) : null,
+
+      // Bonificación de Dic: solo Oportunidades Ilimitadas con periodo Bimestral.
+      // No cambia el precio; agrega sus beneficios a la tarjeta.
+      (p.productId === DB.productId && p.period === DB.period) ? h("div", { style: { marginBottom: "13px", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "8px", border: "1px solid " + (p.decBonusOn ? "#1b8f51" : "#D0D0D8"), background: p.decBonusOn ? "#F3FBF6" : "#fff" } },
+        h("span", { style: { font: "700 12.5px Nunito", color: "#2A2A2E" } }, DB.label),
+        this.toggleSwitch(!!p.decBonusOn, () => this.updateProduct(idx, { decBonusOn: !p.decBonusOn }))) : null,
 
       // Fila "Promoción": descuento adicional %, zona visible y cortesía manual
       // (cantidad + producto). Es independiente de la Promo del mes (arriba).
@@ -941,7 +963,7 @@ class Component extends DCLogic {
           h("div", { style: { display: "flex", gap: "10px", marginTop: "10px", flexWrap: "wrap" } },
             h("div", { style: { width: "92px" } }, this.field("Cantidad", h("input", { type: "number", min: "1", style: this.st.input, value: p.promoQty, onChange: e => this.updateProduct(idx, { promoQty: e.target.value }) }))),
             h("div", { style: { flex: 1, minWidth: "140px" } }, this.field("Producto", this.select(p.promoProduct, v => this.updateProduct(idx, { promoProduct: v }), [{ value: "", label: "Seleccionar" }].concat(productOpts)))),
-            h("div", { style: { flex: 1, minWidth: "120px" } }, this.field("Vigencia", this.select(p.promoPeriod, v => this.updateProduct(idx, { promoPeriod: v }), [{ value: "", label: "Seleccionar" }].concat(periodOpts)))))) : null),
+            h("div", { style: { flex: 1, minWidth: "120px" } }, this.field("Vigencia", this.select(p.promoPeriod, v => this.updateProduct(idx, { promoPeriod: v }), [{ value: "", label: "Seleccionar" }].concat(promoPeriodOpts)))))) : null),
 
       // Mini resumen de precio en vivo
       this.miniPriceSummary(r, (p.monthlyPromoOn && p.period === "anual") || p.promoOn),
@@ -1672,6 +1694,17 @@ class Component extends DCLogic {
         h("div", { style: { marginTop: "2px", display: "flex", flexDirection: "column", gap: "6px" } }, rows)));
   }
 
+  // ===================== BONIFICACIÓN DE DIC (Oportunidades, bimestral) =====================
+  isDecBonusOn(p) {
+    const DB = window.PC.config.decemberBonus;
+    return !!(DB && p && p.decBonusOn && p.productId === DB.productId && p.period === DB.period);
+  }
+  // Beneficios de la tarjeta: los del producto + los de la Bonificación de Dic si está activa.
+  cardBenefitList(item, meta) {
+    const DB = window.PC.config.decemberBonus;
+    return item.decBonus && DB ? (meta.benefits || []).concat(DB.benefits) : meta.benefits;
+  }
+
   // ===================== TARJETA "DESCUENTO SOBRE DESCUENTO" (Promo del mes, anual) =====================
   // Se usa en todos los productos cuando la casilla Promo del mes está activa
   // (cfg.monthlyPct solo es > 0 con periodo anual + casilla prendida).
@@ -1865,7 +1898,7 @@ class Component extends DCLogic {
     const h = React.createElement;
     const r = item.result, t = this.themes[r.theme] || this.themes.green;
     const meta = this.pcfg(r.productId);
-    const benefits = meta.benefits;
+    const benefits = this.cardBenefitList(item, meta);
     const scale = this.cardScale(count);
     const className = count === 1 ? "" : "pc-card";
     const sizeStyle = count === 1
@@ -1888,7 +1921,7 @@ class Component extends DCLogic {
     const scale = this.cardScale(2);
     const col = (item, tag) => {
       const r = item.result, t = this.themes[r.theme] || this.themes.green;
-      const meta = this.pcfg(r.productId), benefits = meta.benefits;
+      const meta = this.pcfg(r.productId), benefits = this.cardBenefitList(item, meta);
       const hw = this.isHalloweenCard(item), ds = this.isDiscountCard(item);
       return h("div", { style: { position: "relative", flex: 1, display: "flex", flexDirection: "column", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 4px 16px -10px rgba(17,17,17,.22)" } },
         hw ? this.hwBottomDeco(scale, 118) : null,

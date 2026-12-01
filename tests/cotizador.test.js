@@ -29,6 +29,11 @@ assert.strictEqual(conPromo, Math.round(mensual * 0.6));
 // La Promo del mes no aplica fuera del periodo anual
 const semestral = cotiza({ productId: 'oportunidades', oppOption: '10', period: 'semestral' }, 'Ciudad de México').finalPrice;
 assert.strictEqual(cotiza({ productId: 'oportunidades', oppOption: '10', period: 'semestral', monthlyPromoOn: true }, 'Ciudad de México').finalPrice, semestral);
+// Bimestral (solo Oportunidades): 2 × mensual
+assert.strictEqual(cotiza({ productId: 'oportunidades', oppOption: '10', period: 'bimestral' }, 'Ciudad de México').finalPrice, 1198);
+assert.ok(C.periodos('oportunidades').some(x => x.value === 'bimestral'));
+assert.ok(!C.periodos('elite').some(x => x.value === 'bimestral'));
+assert.ok(!C.periodos().some(x => x.value === 'bimestral'));
 // Promoción manual 10%
 const p10 = cotiza({ productId: 'prime', pkgOption: '1', promoOn: true, manualDiscountPct: 10 }, 'Ciudad de México').finalPrice;
 assert.strictEqual(p10, 630);

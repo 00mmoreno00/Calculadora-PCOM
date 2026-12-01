@@ -18,6 +18,18 @@ window.PC.config = (function () {
     // Descuento único adicional (casilla "Promo del mes" de cada producto).
     // Se calcula sobre el precio ya con descuento de zona.
     monthlyPromo: { label: "Promo del mes", pct: 40 },
+    // Bonificación de diciembre: solo Oportunidades Ilimitadas con periodo
+    // Bimestral. No cambia el precio; agrega estos beneficios a la tarjeta.
+    decemberBonus: {
+      label: "Promo del mes (Bonificación de Dic)",
+      productId: "oportunidades",
+      period: "bimestral",
+      benefits: [
+        "Desbloquea tus leads",
+        "Servicio hasta el **28 de febrero**",
+        "Te regalamos **Diciembre**"
+      ]
+    },
     zones: [
       { id: "CDMX_EDOMEX", label: "CDMX / Estado de México" },
       { id: "JALISCO_NL",  label: "Jalisco / Nuevo León" },
