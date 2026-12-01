@@ -1672,7 +1672,7 @@ class Component extends DCLogic {
     const zonePct = Number(item.result.zoneDiscountPct) || 0;
     if (ds) {
       const extraPct = Number(c.monthlyPct) || 0, customPct = Number(c.customPct) || 0;
-      const parts = (zonePct > 0 ? [Math.round(zonePct) + "%"] : []).concat(extraPct > 0 ? [Math.round(extraPct) + "%"] : []).concat(customPct > 0 ? [Math.round(customPct) + "%"] : []);
+      const parts = (c.showZoneDiscount && zonePct > 0 ? [Math.round(zonePct) + "%"] : []).concat(extraPct > 0 ? [Math.round(extraPct) + "%"] : []).concat(customPct > 0 ? [Math.round(customPct) + "%"] : []);
       if (parts.length) rows.push(h("div", { key: "dsline", style: { font: (this.INVIERNO_PROMO_MES ? "800 27px/1.15 Nunito" : "800 16px Nunito"), color: t.main, textAlign: "center" } }, parts.join(" + ")));
     }
 
