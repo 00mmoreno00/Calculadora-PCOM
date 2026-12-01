@@ -61,7 +61,7 @@ window.PC.config = (function () {
        { id: "a6", name: "Tanya Sanchez",    email: "tanya.sanchez@propiedades.com",    phone: "5597710411" },
        { id: "a7", name: "Lizzette Benitez",    email: "lizzette.benitez@propiedades.com",    phone: "5594483642" },
        { id: "a8", name: "Marlen Salinas",    email: "marlen.salinas@propiedades.com",    phone: "5658646765" },
-      { id: "a9", name: "Claudia Mariscal", email: "claudia.mariscal@propiedades.com", phone: "5576947101" },
+      { id: "a9", name: "Claudia Mariscal", email: "claudia.mariscal@propiedades.com", phone: "2205717681" },
       // Sin teléfono (phone: ""): la calculadora les pide su número al momento de usarla (no se guarda).
       { id: "a12", name: "Maribel Mena", email: "maribelmena@propiedades.com", phone: "" },
       { id: "a13", name: "Sandra Olmedo", email: "sandraolmedo@propiedades.com", phone: "" },
