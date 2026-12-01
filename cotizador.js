@@ -35,7 +35,7 @@ window.PC.Cotizador = (function () {
 
   // -> { header, rows, errors }
   function parseCSV(text) {
-    const VIG = ["mensual", "trimestral", "semestral", "anual"];
+    const VIG = ["mensual", "bimestral", "trimestral", "semestral", "anual"];
     const ALL = ["Producto", "Oferta", "Zona", "Estados", "Vigencia", "PrecioBase", "Descuento", "PrecioFinal"];
     const REQ = ["Producto", "Oferta", "Vigencia", "PrecioFinal"];
     const errors = [], rows = [];
@@ -55,7 +55,7 @@ window.PC.Cotizador = (function () {
       const pf = get("PrecioFinal"), pb = get("PrecioBase"), desc = get("Descuento");
       if (idx["Producto"] >= 0 && !producto) errors.push({ row: rowNum, msg: "Producto vacío" });
       if (idx["Oferta"] >= 0 && !oferta) errors.push({ row: rowNum, msg: "Oferta vacía" });
-      if (idx["Vigencia"] >= 0) { if (!vig) errors.push({ row: rowNum, msg: "Vigencia vacía" }); else if (VIG.indexOf(vig.toLowerCase()) < 0) errors.push({ row: rowNum, msg: "Vigencia inválida (\"" + vig + "\"): use Mensual, Trimestral, Semestral o Anual" }); }
+      if (idx["Vigencia"] >= 0) { if (!vig) errors.push({ row: rowNum, msg: "Vigencia vacía" }); else if (VIG.indexOf(vig.toLowerCase()) < 0) errors.push({ row: rowNum, msg: "Vigencia inválida (\"" + vig + "\"): use Mensual, Bimestral, Trimestral, Semestral o Anual" }); }
       if (pf !== "" && isNaN(Number(pf))) errors.push({ row: rowNum, msg: "PrecioFinal no numérico (\"" + pf + "\")" });
       if (pb !== "" && isNaN(Number(pb))) errors.push({ row: rowNum, msg: "PrecioBase no numérico (\"" + pb + "\")" });
       if (desc !== "" && isNaN(Number(String(desc).replace("%", "").trim()))) errors.push({ row: rowNum, msg: "Descuento no numérico (\"" + desc + "\")" });

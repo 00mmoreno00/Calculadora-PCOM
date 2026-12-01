@@ -24,6 +24,9 @@ window.PC.config = (function () {
       label: "Promo del mes (Bonificación de Dic)",
       productId: "oportunidades",
       period: "bimestral",
+      // Vigencia (YYYY-MM-DD): fuera de este rango el switch se oculta y no se aplica.
+      startsAt: "2026-12-01",
+      endsAt: "2026-12-31",
       benefits: [
         "Desbloquea tus leads",
         "Servicio hasta el **28 de febrero**",
@@ -52,7 +55,7 @@ window.PC.config = (function () {
     ],
     suggestZone: function (state) { return this.stateToZone[state] || "RESTO"; },
     advisors: [
-       { id: "a2", name: "Esteban Jimenez",   email: "esteban.jimenez@propiedades.com",   phone: " 5572100087" },
+       { id: "a2", name: "Esteban Jimenez",   email: "esteban.jimenez@propiedades.com",   phone: "5572100087" },
        { id: "a4", name: "Jose Yañez",   email: "jose.yanez@propiedades.com",   phone: "5534391672" },
        { id: "a6", name: "Tanya Sanchez",    email: "tanya.sanchez@propiedades.com",    phone: "5597710411" },
        { id: "a7", name: "Lizzette Benitez",    email: "lizzette.benitez@propiedades.com",    phone: "5594483642" },

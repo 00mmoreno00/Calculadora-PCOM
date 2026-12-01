@@ -944,7 +944,7 @@ class Component extends DCLogic {
 
       // Bonificación de Dic: solo Oportunidades Ilimitadas con periodo Bimestral.
       // No cambia el precio; agrega sus beneficios a la tarjeta.
-      (p.productId === DB.productId && p.period === DB.period) ? h("div", { style: { marginBottom: "13px", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "8px", border: "1px solid " + (p.decBonusOn ? "#1b8f51" : "#D0D0D8"), background: p.decBonusOn ? "#F3FBF6" : "#fff" } },
+      (this.decBonusVigente() && p.productId === DB.productId && p.period === DB.period) ? h("div", { style: { marginBottom: "13px", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "8px", border: "1px solid " + (p.decBonusOn ? "#1b8f51" : "#D0D0D8"), background: p.decBonusOn ? "#F3FBF6" : "#fff" } },
         h("span", { style: { font: "700 12.5px Nunito", color: "#2A2A2E" } }, DB.label),
         this.toggleSwitch(!!p.decBonusOn, () => this.updateProduct(idx, { decBonusOn: !p.decBonusOn }))) : null,
 
@@ -1697,7 +1697,15 @@ class Component extends DCLogic {
   // ===================== BONIFICACIÓN DE DIC (Oportunidades, bimestral) =====================
   isDecBonusOn(p) {
     const DB = window.PC.config.decemberBonus;
-    return !!(DB && p && p.decBonusOn && p.productId === DB.productId && p.period === DB.period);
+    return !!(DB && this.decBonusVigente() && p && p.decBonusOn && p.productId === DB.productId && p.period === DB.period);
+  }
+  // ¿La Bonificación de Dic está dentro de su vigencia (startsAt/endsAt de config.js)?
+  decBonusVigente() {
+    const DB = window.PC.config.decemberBonus;
+    if (!DB) return false;
+    const U = window.PC.utils, hoy = U.todayLocal();
+    const ini = U.fromISO(DB.startsAt), fin = U.fromISO(DB.endsAt);
+    return !((ini && hoy < ini) || (fin && hoy > fin));
   }
   // Beneficios de la tarjeta: los del producto + los de la Bonificación de Dic si está activa.
   cardBenefitList(item, meta) {

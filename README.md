@@ -24,6 +24,9 @@ Compatible con **GitHub Pages**.
 | `promotions.js` | **Catálogo de promociones** editable cada mes. |
 | `pricing-engine.js` | **Motor de precios** (separado de la UI): calcula precio base, regional, descuento y precio final. |
 | `promotion-engine.js` | **Motor de promociones**: decide qué promoción aplica. |
+| `cotizador.js` | Cotizador compartido (sin UI): lee los CSV de `data/precios/` y une motor de precios + promociones. |
+| `admin-fs.js` | Escritura de archivos fuente desde el modo admin (File System Access). |
+| `tests/cotizador.test.js` | Pruebas: `node tests/cotizador.test.js`. |
 | `validators.js` | Validaciones y control del botón de exportar. |
 | `utils.js` | Utilidades de fecha (hora local, días hábiles, fin de mes) y formato de moneda. |
 | `assets/` | Logotipo. |
@@ -33,6 +36,7 @@ Compatible con **GitHub Pages**.
 - **Precios:** `pricing-data.js`.
 - **Promociones del mes:** `promotions.js` (o el modo admin en la app).
 - **Asesores / bancos / textos / beneficios:** `config.js`.
+- **Bonificación de Dic:** `decemberBonus` en `config.js`; solo se ofrece entre `startsAt` y `endsAt`.
 
 ## Administración dentro de la app
 - **Persistencia en navegador desactivada.** La app NO usa localStorage/sessionStorage/

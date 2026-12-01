@@ -83,7 +83,6 @@ window.PC.PricingEngine = (function () {
         return { monthly: 0, coverage, warnings, extraBlocks: 0 };
       }
 
-      let extraBlocks = 0, baseMonthly = 0, extrasMonthly = 0;
       if (coverage <= 300) baseMonthly = Number(prices.p300);
       else if (coverage <= 500) baseMonthly = Number(prices.p500);
       else {

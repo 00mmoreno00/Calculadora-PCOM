@@ -40,4 +40,29 @@ assert.strictEqual(p10, 630);
 // Personalizado Oportunidades: 2 × paquete 10 (lista nacional)
 r = cotiza({ productId: 'oportunidades', oppOption: 'personalizado', customPackages: [{ value: '10', qty: 2 }] }, 'Ciudad de México');
 assert.strictEqual(r.finalPrice, 1198);
+// Elite personalizado: 600 propiedades = p500 + 1 bloque extra (zona CDMX)
+r = cotiza({ productId: 'elite', eliteOption: 'personalizado', customPackages: [{ value: '301a500', qty: 1 }, { value: 'hasta300', qty: 1 }] }, 'Ciudad de México');
+const cp = win.PC.PricingEngine.customPackageMonthly('elite', [{ value: '301a500', qty: 1 }, { value: 'hasta300', qty: 1 }], 'CDMX_EDOMEX');
+assert.strictEqual(cp.coverage, 800);
+assert.strictEqual(cp.extraBlocks, 1);
+assert.strictEqual(cp.monthly, cp.baseMonthly + cp.extrasMonthly);
+assert.ok(r.finalPrice > 0);
+// CSV con vigencia Bimestral es válido
+assert.strictEqual(C.parseCSV('Producto,Oferta,Vigencia,PrecioFinal\nX,1,Bimestral,100').errors.length, 0);
+// Bonificación de Dic: configuración y vigencia
+const DB = win.PC.config.decemberBonus;
+assert.strictEqual(DB.productId, 'oportunidades');
+assert.strictEqual(DB.period, 'bimestral');
+assert.strictEqual(DB.benefits.length, 3);
+assert.ok(win.PC.utils.fromISO(DB.endsAt) >= win.PC.utils.fromISO(DB.startsAt));
+// No cambia el precio: bimestral idéntico con o sin la bonificación (solo agrega beneficios)
+assert.strictEqual(cotiza({ productId: 'oportunidades', oppOption: '10', period: 'bimestral', decBonusOn: true }, 'Ciudad de México').finalPrice, 1198);
+// Motor de promociones: promo inactiva no aplica; activa dentro de vigencia sí
+const PR = win.PC.PromotionEngine;
+assert.strictEqual(PR.evaluateForProduct({ mode: 'individual', productId: 'prime', zone: 'CDMX_EDOMEX', period: 'anual', quantity: 1, date: fecha }).applied, null);
+const promoTest = { id: 't', name: 't', active: true, startsAt: '2026-11-01', endsAt: '2026-11-30', priority: 1, effect: { type: 'discount_pct', value: 5 }, appliesTo: {} };
+assert.strictEqual(PR.matches(promoTest, { date: fecha, mode: 'individual' }).ok, true);
+assert.strictEqual(PR.matches(promoTest, { date: win.PC.utils.fromISO('2026-12-05'), mode: 'individual' }).ok, false);
+// Teléfonos de asesores sin espacios
+win.PC.config.advisors.forEach(a => assert.strictEqual(a.phone, a.phone.trim()));
 console.log('cotizador: OK', { mensual, conPromo });
