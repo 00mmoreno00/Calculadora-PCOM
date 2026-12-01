@@ -1714,10 +1714,10 @@ class Component extends DCLogic {
     if (ds && this.INVIERNO_PROMO_MES) {
       const w = (kind, size, st) => this.wnDeco(kind, size, st);
       return h("div", { style: { position: "relative", overflow: "hidden", margin: "0 18px 14px", padding: "10px 40px 11px", borderRadius: "8px", background: "linear-gradient(110deg," + t.soft + ",#fff)", border: "1px dashed " + t.chip, textAlign: "center" } },
-        w("pinesO", 53, { bottom: "-2px", left: 0, key: "po" }),
+        w("pinesO", 36, { bottom: "-2px", left: 0, key: "po" }),
         h("div", { key: "lg", style: { position: "relative", zIndex: 1, font: "800 11px Nunito", color: t.main } }, "Aprovecha un descuento del:"),
         h("div", { key: "rows", style: { position: "relative", zIndex: 1, marginTop: "3px", display: "flex", flexDirection: "column", gap: "6px" } }, rows),
-        w("giftsO", 49, { bottom: 0, right: "2px", key: "go" }));
+        w("giftsO", 36, { bottom: 0, right: "2px", key: "go" }));
     }
     return h("div", { style: { position: "relative", margin: "0 18px 14px", padding: "9px 12px", borderRadius: "9px", background: t.soft, border: "1px dashed " + t.chip, display: "flex", gap: "8px", alignItems: "flex-start" } },
       h("span", { style: { color: t.chip, fontWeight: 800, fontSize: "13px" } }, "★"),
