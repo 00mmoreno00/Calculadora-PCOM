@@ -17,7 +17,7 @@ window.PC.config = (function () {
     iva: 0.16,
     // Descuento único adicional (casilla "Promo del mes" de cada producto).
     // Se calcula sobre el precio ya con descuento de zona.
-    monthlyPromo: { label: "Promo del mes", pct: 50 },
+    monthlyPromo: { label: "Promo del mes", pct: 40 },
     zones: [
       { id: "CDMX_EDOMEX", label: "CDMX / Estado de México" },
       { id: "JALISCO_NL",  label: "Jalisco / Nuevo León" },

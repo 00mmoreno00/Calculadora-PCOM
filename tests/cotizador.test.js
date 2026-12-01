@@ -22,10 +22,13 @@ r = cotiza({ productId: 'elite', eliteOption: 'hasta300' }, 'Puebla');
 assert.strictEqual(r.finalPrice, 2975);
 r = cotiza({ productId: 'prime', pkgOption: '1' }, 'Ciudad de México');
 assert.strictEqual(r.finalPrice, 700);
-// Anual con Promo del mes (50% adicional)
+// Anual con Promo del mes (40% adicional)
 const mensual = cotiza({ productId: 'oportunidades', oppOption: '10', period: 'anual' }, 'Ciudad de México').finalPrice;
 const conPromo = cotiza({ productId: 'oportunidades', oppOption: '10', period: 'anual', monthlyPromoOn: true }, 'Ciudad de México').finalPrice;
-assert.strictEqual(conPromo, Math.round(mensual * 0.5));
+assert.strictEqual(conPromo, Math.round(mensual * 0.6));
+// La Promo del mes no aplica fuera del periodo anual
+const semestral = cotiza({ productId: 'oportunidades', oppOption: '10', period: 'semestral' }, 'Ciudad de México').finalPrice;
+assert.strictEqual(cotiza({ productId: 'oportunidades', oppOption: '10', period: 'semestral', monthlyPromoOn: true }, 'Ciudad de México').finalPrice, semestral);
 // Promoción manual 10%
 const p10 = cotiza({ productId: 'prime', pkgOption: '1', promoOn: true, manualDiscountPct: 10 }, 'Ciudad de México').finalPrice;
 assert.strictEqual(p10, 630);
