@@ -1444,6 +1444,30 @@ class Component extends DCLogic {
   cardHeader(r, t, meta, scale, hw, ds) {
     const h = React.createElement, s = scale || 1, px = (n) => this.px(n, s);
     const syncedH = this.state.cardHeaderH;
+    // ds + invierno: luces navideñas arriba, regalo junto al título, copos y
+    // borde de nieve abajo (ver wnDeco). Conserva el color del producto.
+    if (ds && this.INVIERNO_PROMO_MES) {
+      const w = (kind, size, st) => this.wnDeco(kind, typeof size === "number" ? size * s : size, st);
+      return h("div", {
+        ref: this.registerCardHeaderEl,
+        style: {
+          position: "relative", overflow: "hidden",
+          boxSizing: "border-box", display: "flex", flexDirection: "column",
+          padding: px(50) + " " + px(18) + " " + px(20),
+          minHeight: syncedH ? syncedH + "px" : px(140),
+          background: "linear-gradient(110deg," + t.main + "," + t.accent + ")", color: "#fff"
+        }
+      },
+        w("lights", "100%", { top: 0, left: 0, height: px(26), par: "xMidYMin slice", key: "l" }),
+        w("gift", 30, { top: px(40), left: px(12), key: "g" }),
+        w("flake", 14, { top: px(32), left: "44%", opacity: .9, key: "f1" }),
+        w("flake", 10, { top: px(36), left: "28%", opacity: .7, key: "f2" }),
+        w("sparkW", 9, { top: px(64), right: px(8), opacity: .85, key: "s1" }),
+        w("drift", "100%", { bottom: 0, left: 0, height: px(12), par: "xMidYMax slice", key: "d" }),
+        h("div", { key: "name", style: { position: "absolute", top: px(30), right: px(14), border: "1.5px solid rgba(255,255,255,.6)", borderRadius: "999px", padding: px(2) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".06em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge || "Complemento"),
+        h("div", { key: "title", style: { position: "relative", margin: px(4) + " 0 " + px(13) + " " + px(43), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
+        h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.5 Nunito" } }, meta.tagline));
+    }
     // ds (Promo del mes, anual): encabezado "Descuento sobre descuento" con
     // etiquetas, cupones y destellos (ver dsDeco). Conserva el color del producto.
     if (ds) {
@@ -1516,8 +1540,19 @@ class Component extends DCLogic {
     const ds = this.isDiscountCard(item);
     const deco = (kind, w, st) => this.hwDeco(kind, w * s, st);
     const dd = (kind, st) => this.dsDeco(kind, s, st);
+    const wn = ds && this.INVIERNO_PROMO_MES;
+    const w = (kind, size, st) => this.wnDeco(kind, size * s, st);
     return h("div", { style: { position: "relative", padding: ds ? px(31) + " " + px(18) + " " + px(22) : px(18) + " " + px(18) + " " + px(10), textAlign: "center", minHeight: px(120), display: "flex", flexDirection: "column", justifyContent: "center" } },
-      ds ? [
+      wn ? [
+        w("bauble", 15, { top: 0, left: px(16), key: "b1" }),
+        w("baubleG", 11, { top: 0, left: px(38), key: "b2" }),
+        w("baubleB", 14, { top: 0, right: px(20), key: "b3" }),
+        w("spark", 11, { top: px(16), right: px(48), key: "s1" }),
+        w("gift", 32, { top: px(54), left: px(-7), key: "g1" }),
+        w("tag", 34, { top: px(60), right: px(-6), transform: "rotate(-14deg)", key: "tg" }),
+        w("flakeB", 12, { top: px(96), left: px(14), key: "f1" }),
+        w("flakeB", 10, { top: px(98), right: px(28), key: "f2" })
+      ] : ds ? [
         dd("spark", { top: px(10), left: px(15), key: "s1" }),
         dd("percent", { top: px(10), left: px(55), key: "p1", size: 17 }),
         dd("spark", { top: px(17), right: px(21), key: "s2" }),
@@ -1629,7 +1664,9 @@ class Component extends DCLogic {
 
     if (!rows.length) return null;
     return h("div", { style: { position: "relative", margin: "0 18px 14px", padding: "9px 12px", borderRadius: "9px", background: t.soft, border: "1px dashed " + t.chip, display: "flex", gap: "8px", alignItems: "flex-start" } },
-      h("span", { style: { color: t.chip, fontWeight: 800, fontSize: "13px" } }, "★"),
+      ds && this.INVIERNO_PROMO_MES
+        ? h("span", { style: { flex: "none", width: "14px", height: "14px", lineHeight: 0, marginTop: "1px" }, dangerouslySetInnerHTML: { __html: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14">' + this.wnSvg("flake", t.chip)[2] + "</svg>" } })
+        : h("span", { style: { color: t.chip, fontWeight: 800, fontSize: "13px" } }, "★"),
       h("div", { style: { flex: 1 } },
         h("div", { style: { font: "800 11px Nunito", color: t.main, textAlign: ds ? "center" : "left" } }, ds ? "¡Descuento sobre descuento!" : "¡Promoción exclusiva!"),
         h("div", { style: { marginTop: "2px", display: "flex", flexDirection: "column", gap: "6px" } }, rows)));
@@ -1669,6 +1706,93 @@ class Component extends DCLogic {
       dd("spark", { right: px(3), bottom: px(fh + 68), key: "s" }),
       dd("couponS", { left: px(8), bottom: px(fh + 3), key: "c1" }),
       dd("couponS", { right: px(8), bottom: px(fh + 3), key: "c2", bg: "#1da361", rot: 17 }));
+  }
+
+  // ===================== DECORACIÓN INVIERNO / FIESTAS (Promo del mes) =====================
+  // Interruptor de temporada: en false la tarjeta de Promo del mes vuelve al
+  // diseño de cupones/etiquetas (la promo y sus cálculos siguen igual).
+  INVIERNO_PROMO_MES = true;
+  // Figuras SVG (para que html2canvas las pinte igual en el PDF).
+  // Cada una: [ancho, alto, contenido] en su propio viewBox.
+  wnSvg(kind, color) {
+    const R = "#D64545", RD = "#A92E2E", G = "#F4C04A", GR = "#1F7A4D", GL = "#2E9A62", ICE = "#8CC8E8", W = "#FFFFFF";
+    const f = (n) => Math.round(n * 10) / 10;
+    if (kind === "flake" || kind === "flakeB") {
+      let d = "";
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3, c = Math.cos(a), sn = Math.sin(a);
+        d += "M12 12L" + f(12 + 11 * c) + " " + f(12 + 11 * sn);
+        const bx = 12 + 6.5 * c, by = 12 + 6.5 * sn;
+        [-1, 1].forEach(k => { const b = a + k * Math.PI / 4; d += "M" + f(bx) + " " + f(by) + "L" + f(bx + 4 * Math.cos(b)) + " " + f(by + 4 * Math.sin(b)); });
+      }
+      return [24, 24, '<path d="' + d + '" fill="none" stroke="' + (color || (kind === "flake" ? W : ICE)) + '" stroke-width="1.8" stroke-linecap="round"/>'];
+    }
+    if (kind === "lights") {
+      const cols = [R, G, ICE, "#F7F3E8"];
+      let wire = "M0 5", bulbs = "";
+      for (let i = 0; i < 8; i++) {
+        const x = i * 50, bx = x + 25;
+        wire += "Q" + bx + " 15 " + (x + 50) + " 5";
+        bulbs += '<rect x="' + (bx - 2.5) + '" y="9" width="5" height="4" rx="1" fill="#2F3B36"/>'
+          + '<ellipse cx="' + bx + '" cy="18" rx="4" ry="6" fill="' + cols[i % 4] + '"/>'
+          + '<ellipse cx="' + (bx - 1.4) + '" cy="16" rx="1.2" ry="2.2" fill="#fff" opacity=".55"/>';
+      }
+      return [400, 26, '<path d="' + wire + '" fill="none" stroke="#2F3B36" stroke-width="1.4"/>' + bulbs];
+    }
+    if (kind === "drift") {
+      let d = "M0 14V8Q10 3 20 8";
+      for (let x = 40; x <= 400; x += 20) d += "T" + x + " 8";
+      return [400, 14, '<path d="' + d + 'V14Z" fill="#fff"/>'];
+    }
+    if (kind === "gift" || kind === "giftG") {
+      const body = kind === "gift" ? R : GL, lid = kind === "gift" ? RD : GR;
+      return [40, 40, '<path d="M20 11C15 3 7 4 9 9C10 12 16 11 20 11ZM20 11C25 3 33 4 31 9C30 12 24 11 20 11Z" fill="' + G + '"/>'
+        + '<rect x="5" y="17" width="30" height="21" rx="2" fill="' + body + '"/><rect x="3" y="11" width="34" height="8" rx="2" fill="' + lid + '"/>'
+        + '<rect x="17" y="11" width="6" height="27" fill="' + G + '"/>'];
+    }
+    if (kind === "bauble" || kind === "baubleG" || kind === "baubleB") {
+      const c = kind === "bauble" ? R : kind === "baubleG" ? G : ICE;
+      return [24, 44, '<path d="M12 0V12" stroke="#B9A26A" stroke-width="1"/><rect x="9" y="11" width="6" height="5" rx="1" fill="#C9A23A"/>'
+        + '<circle cx="12" cy="29" r="11" fill="' + c + '"/><path d="M2 27Q7 31 12 27T22 27" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"/>'
+        + '<ellipse cx="8" cy="24" rx="2.2" ry="3.4" fill="#fff" opacity=".45"/>'];
+    }
+    if (kind === "tree") return [40, 56, '<rect x="17" y="46" width="6" height="9" fill="#7A5232"/>'
+      + '<path d="M20 6L31 22H25L35 35H28L38 48H2L12 35H5L15 22H9Z" fill="' + GR + '"/>'
+      + '<path d="M20 6L26 15L22 14L20 17L18 14L14 15Z" fill="#fff"/>'
+      + '<circle cx="15" cy="30" r="2" fill="' + R + '"/><circle cx="26" cy="38" r="2" fill="' + G + '"/><circle cx="22" cy="25" r="1.8" fill="' + ICE + '"/><circle cx="12" cy="43" r="1.8" fill="' + G + '"/>'
+      + '<path d="M20 0L21.5 3.5L25 4L22.3 6.2L23 9.5L20 7.7L17 9.5L17.7 6.2L15 4L18.5 3.5Z" fill="' + G + '"/>'];
+    if (kind === "tag") return [44, 26, '<path d="M11 1H41Q43 1 43 3V23Q43 25 41 25H11L1 13Z" fill="' + G + '"/><circle cx="10" cy="13" r="2.6" fill="#fff"/>'
+      + '<text x="27" y="19.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="17" fill="' + RD + '">%</text>'];
+    if (kind === "spark" || kind === "sparkW") return [20, 20, '<path d="M10 0C11 7 13 9 20 10C13 11 11 13 10 20C9 13 7 11 0 10C7 9 9 7 10 0Z" fill="' + (kind === "spark" ? G : W) + '"/>'];
+    return [1, 1, ""];
+  }
+  // Figura posicionada (absoluta, sin capturar clics). w en px, o "100%"
+  // (en ese caso pos.height fija el alto y pos.par el recorte del SVG).
+  wnDeco(kind, w, pos) {
+    const h = React.createElement, spec = this.wnSvg(kind);
+    const st = Object.assign({}, pos || {}), key = st.key, par = st.par || "xMidYMid slice";
+    delete st.key; delete st.par;
+    const full = typeof w === "string";
+    const W = full ? w : Math.round(w) + "px";
+    const H = full ? st.height : Math.round(w * spec[1] / spec[0]) + "px";
+    delete st.height;
+    const size = full ? 'width="100%" height="100%" preserveAspectRatio="' + par + '"' : 'width="' + parseInt(W) + '" height="' + parseInt(H) + '"';
+    return h("div", { key: key, "aria-hidden": "true", style: Object.assign({ position: "absolute", width: W, height: H, lineHeight: 0, pointerEvents: "none" }, st),
+      dangerouslySetInnerHTML: { __html: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + spec[0] + " " + spec[1] + '" ' + size + ">" + spec[2] + "</svg>" } });
+  }
+  // Capa inferior (detrás del recuadro Promo y del pie): pinos con nieve,
+  // regalo y copos. footerH: alto aproximado del pie.
+  wnBottomDeco(scale, footerH) {
+    const h = React.createElement, s = scale || 1, px = (n) => this.px(n, s), fh = footerH || 48;
+    const w = (kind, size, st) => this.wnDeco(kind, size * s, st);
+    return h("div", { key: "wnbottom", "aria-hidden": "true", style: { position: "absolute", inset: 0, pointerEvents: "none" } },
+      w("tree", 30, { left: px(-2), bottom: px(fh - 3), key: "t1" }),
+      w("tree", 22, { left: px(20), bottom: px(fh - 3), key: "t2" }),
+      w("giftG", 20, { right: px(22), bottom: px(fh), key: "g" }),
+      w("tree", 28, { right: px(-3), bottom: px(fh - 3), key: "t3" }),
+      w("flakeB", 11, { left: px(6), bottom: px(fh + 60), key: "f1" }),
+      w("flakeB", 13, { right: px(5), bottom: px(fh + 66), key: "f2" }),
+      w("spark", 10, { right: px(12), bottom: px(fh + 46), key: "s1" }));
   }
 
   // ===================== DECORACIÓN HALLOWEEN (Promo 7 meses) =====================
@@ -1750,12 +1874,13 @@ class Component extends DCLogic {
     const hw = this.isHalloweenCard(item), ds = this.isDiscountCard(item);
     return h("div", { className: className, style: Object.assign({ position: "relative", display: "flex", flexDirection: "column", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 18px 30px -14px rgba(17,17,17,.4), 0 4px 12px -8px rgba(17,17,17,.2)" }, sizeStyle) },
       hw ? this.hwBottomDeco(scale) : null,
+      ds && this.INVIERNO_PROMO_MES ? this.wnBottomDeco(scale) : null,
       this.cardHeader(r, t, meta, scale, hw, ds),
       this.cardValueBlock(item, r, t, meta, scale),
       this.cardBenefits(benefits, t, scale),
       this.promoBox(item, t),
       this.cardPriceFooter(item, r, t, scale),
-      ds ? this.dsBottomDeco(scale) : null);
+      ds && !this.INVIERNO_PROMO_MES ? this.dsBottomDeco(scale) : null);
   }
 
   renderVsBody(data) {
@@ -1767,13 +1892,14 @@ class Component extends DCLogic {
       const hw = this.isHalloweenCard(item), ds = this.isDiscountCard(item);
       return h("div", { style: { position: "relative", flex: 1, display: "flex", flexDirection: "column", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 4px 16px -10px rgba(17,17,17,.22)" } },
         hw ? this.hwBottomDeco(scale, 118) : null,
+        ds && this.INVIERNO_PROMO_MES ? this.wnBottomDeco(scale, 118) : null,
         h("div", { style: { padding: "7px", background: "#111", color: "#fff", textAlign: "center", font: "800 11px Nunito", letterSpacing: ".14em" } }, "OPCIÓN " + tag),
         this.cardHeader(r, t, meta, scale, hw, ds),
         this.cardValueBlock(item, r, t, meta, scale),
         this.cardBenefits(benefits, t, scale),
         this.promoBox(item, t),
         this.vsPriceFooter(item, r, t, scale),
-        ds ? this.dsBottomDeco(scale, 118) : null);
+        ds && !this.INVIERNO_PROMO_MES ? this.dsBottomDeco(scale, 118) : null);
     };
     return h("div", { style: { display: "flex", gap: "14px", alignItems: "stretch" } },
       col(data.items[0], "A"),
