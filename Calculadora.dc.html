@@ -923,6 +923,7 @@ class Component extends DCLogic {
         // Si el periodo actual no existe para el nuevo producto (ej. Bimestral), vuelve a Anual.
         if (!window.PC.Cotizador.periodos(v).some(o => o.value === p.period)) patch.period = "anual";
         if (v !== DB.productId) patch.decBonusOn = false;
+        if (v !== window.PC.config.monthlyPromo.productId) patch.monthlyPromoOn = false;
         this.updateProduct(idx, patch);
       }, productOpts)),
       this.field("Periodo", this.select(p.period, v => {
@@ -938,7 +939,7 @@ class Component extends DCLogic {
 
       // Promo del mes (descuento adicional): independiente de "Promoción" y
       // solo disponible con periodo Anual.
-      p.period === "anual" ? h("div", { style: { marginBottom: "13px", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "8px", border: "1px solid " + (p.monthlyPromoOn ? "#1b8f51" : "#D0D0D8"), background: p.monthlyPromoOn ? "#F3FBF6" : "#fff" } },
+      (p.period === "anual" && p.productId === window.PC.config.monthlyPromo.productId) ? h("div", { style: { marginBottom: "13px", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "8px", border: "1px solid " + (p.monthlyPromoOn ? "#1b8f51" : "#D0D0D8"), background: p.monthlyPromoOn ? "#F3FBF6" : "#fff" } },
         h("span", { style: { font: "700 12.5px Nunito", color: "#2A2A2E" } }, window.PC.config.monthlyPromo.label + " (" + window.PC.config.monthlyPromo.pct + "% adicional)"),
         this.toggleSwitch(p.monthlyPromoOn, () => this.updateProduct(idx, { monthlyPromoOn: !p.monthlyPromoOn }))) : null,
 

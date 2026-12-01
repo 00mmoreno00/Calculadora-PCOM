@@ -34,6 +34,9 @@ assert.strictEqual(cotiza({ productId: 'oportunidades', oppOption: '10', period:
 assert.ok(C.periodos('oportunidades').some(x => x.value === 'bimestral'));
 assert.ok(!C.periodos('elite').some(x => x.value === 'bimestral'));
 assert.ok(!C.periodos().some(x => x.value === 'bimestral'));
+// La Promo del mes solo aplica a Oportunidades
+const primeAnual = cotiza({ productId: 'prime', pkgOption: '1', period: 'anual' }, 'Ciudad de México').finalPrice;
+assert.strictEqual(cotiza({ productId: 'prime', pkgOption: '1', period: 'anual', monthlyPromoOn: true }, 'Ciudad de México').finalPrice, primeAnual);
 // Promoción manual 10%
 const p10 = cotiza({ productId: 'prime', pkgOption: '1', promoOn: true, manualDiscountPct: 10 }, 'Ciudad de México').finalPrice;
 assert.strictEqual(p10, 630);

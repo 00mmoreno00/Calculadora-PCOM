@@ -17,7 +17,8 @@ window.PC.config = (function () {
     iva: 0.16,
     // Descuento único adicional (casilla "Promo del mes" de cada producto).
     // Se calcula sobre el precio ya con descuento de zona.
-    monthlyPromo: { label: "Promo del mes", pct: 40 },
+    // Solo aplica al producto indicado (productId) y en periodo anual.
+    monthlyPromo: { label: "Promo del mes", pct: 40, productId: "oportunidades" },
     // Bonificación de diciembre: solo Oportunidades Ilimitadas con periodo
     // Bimestral. No cambia el precio; agrega estos beneficios a la tarjeta.
     decemberBonus: {

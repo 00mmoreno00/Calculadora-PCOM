@@ -240,7 +240,8 @@ window.PC.Cotizador = (function () {
       const o = pc.coverage.find(c => c.value === sel);
       if (o && o.price != null && o.price !== "") baseOverride = Number(o.price);
     }
-    const monthlyPct = (p.monthlyPromoOn && p.period === "anual") ? window.PC.config.monthlyPromo.pct : 0;
+    const MP = window.PC.config.monthlyPromo;
+    const monthlyPct = (p.monthlyPromoOn && p.period === "anual" && (!MP.productId || MP.productId === p.productId)) ? MP.pct : 0;
     const cfg = {
       productId: p.productId, mode: mode, zone: ctx.zone || "CDMX_EDOMEX",
       period: p.period, eliteOption: p.eliteOption, oppOption: p.oppOption,
