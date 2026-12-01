@@ -1463,9 +1463,26 @@ class Component extends DCLogic {
   // La altura (minHeight) se sincroniza entre todas las tarjetas visibles
   // vía this.state.cardHeaderH (ver syncCardHeaderHeights) para que los
   // encabezados de toda la fila queden alineados.
-  cardHeader(r, t, meta, scale, hw, ds) {
+  cardHeader(r, t, meta, scale, hw, ds, dec) {
     const h = React.createElement, s = scale || 1, px = (n) => this.px(n, s);
     const syncedH = this.state.cardHeaderH;
+    // dec (Bonificación de Dic): diseño "invierno botánico" (ramas, bayas, copos).
+    if (dec) {
+      return h("div", {
+        ref: this.registerCardHeaderEl,
+        style: {
+          position: "relative", overflow: "hidden",
+          boxSizing: "border-box", display: "flex", flexDirection: "column",
+          padding: px(24) + " " + px(18) + " " + px(18),
+          minHeight: syncedH ? syncedH + "px" : "auto",
+          background: "linear-gradient(120deg," + t.main + "," + t.accent + ")", color: "#fff"
+        }
+      },
+        this.wnDeco("botBg", "100%", { top: 0, left: 0, height: "100%", par: "xMidYMid slice", key: "bg" }),
+        h("div", { key: "name", style: { position: "relative", alignSelf: "flex-end", marginBottom: px(6), border: "1px solid rgba(255,255,255,.5)", borderRadius: "999px", padding: px(3) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".04em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge || "Complemento"),
+        h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(8), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
+        h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.4 Nunito" } }, meta.tagline));
+    }
     // ds + invierno: luces navideñas arriba, regalo junto al título, copos y
     // borde de nieve abajo (ver wnDeco). Conserva el color del producto.
     if (ds && this.INVIERNO_PROMO_MES) {
@@ -1563,6 +1580,7 @@ class Component extends DCLogic {
     const wn = ds && this.INVIERNO_PROMO_MES;
     const w = (kind, size, st) => this.wnDeco(kind, size * s, st);
     return h("div", { style: { position: "relative", padding: ds ? px(31) + " " + px(18) + " " + px(22) : px(18) + " " + px(18) + " " + px(10), textAlign: "center", minHeight: px(120), display: "flex", flexDirection: "column", justifyContent: "center" } },
+      item.decBonus ? this.wnDeco("botCov", "100%", { top: px(14), left: 0, height: px(65), par: "xMidYMid meet", key: "bcov" }) : null,
       wn ? null : ds ? [
         dd("spark", { top: px(10), left: px(15), key: "s1" }),
         dd("percent", { top: px(10), left: px(55), key: "p1", size: 17 }),
@@ -1588,8 +1606,19 @@ class Component extends DCLogic {
           d.unit ? h("div", { style: { font: "600 " + px(12.5) + " Nunito", color: "#6B6B73", marginTop: px(3) } }, d.unit) : null)
         : h("div", { style: { font: "800 " + px(27) + "/1.12 Nunito", color: t.main, letterSpacing: "-.01em" } }, d.bigText + (d.unit ? " " + d.unit : "")));
   }
-  cardBenefits(benefits, t, scale) {
+  cardBenefits(benefits, t, scale, dec) {
     const h = React.createElement, s = scale || 1, px = (n) => this.px(n, s);
+    // Bonificación de Dic: beneficios dentro de un recuadro con listón dorado y rama.
+    if (dec) {
+      return h("div", { style: { padding: "0 " + px(18) + " " + px(14) } },
+        h("div", { style: { position: "relative", overflow: "hidden", background: "linear-gradient(120deg,#e6f4ec,#f7faf7)", border: "1px solid #8dbba3", borderRadius: "8px", padding: px(6) + " " + px(27) + " " + px(6) + " " + px(32) } },
+          h("div", { key: "rib", style: { position: "absolute", top: 0, bottom: 0, left: px(10), width: px(6), background: "linear-gradient(90deg,#c7a25c,#efd69a,#d6b369)" } }),
+          this.wnDeco("botBow", 31 * s, { top: 0, left: 0, key: "bow" }),
+          benefits.map((b, i) => h("div", { key: i, style: { position: "relative", zIndex: 1, display: "flex", gap: px(7), alignItems: "center", margin: px(10) + " 0" } },
+            this.checkIcon(t.accent),
+            h("div", { style: { font: "500 " + px(12.5) + "/1.4 Nunito", color: "#254b36" } }, this.parseBold(b)))),
+          this.wnDeco("botHolly", 53 * s, { bottom: px(-6), right: px(-7), opacity: .65, key: "holly" })));
+    }
     return h("div", { style: { padding: px(6) + " " + px(18) + " " + px(14) } },
       benefits.map((b, i) => h("div", { key: i, style: { display: "flex", gap: px(9), alignItems: "flex-start", marginBottom: px(9) } },
         this.checkIcon(t.accent),
@@ -1803,6 +1832,20 @@ class Component extends DCLogic {
     if (kind === "tag") return [44, 26, '<path d="M11 1H41Q43 1 43 3V23Q43 25 41 25H11L1 13Z" fill="' + G + '"/><circle cx="10" cy="13" r="2.6" fill="#fff"/>'
       + '<text x="27" y="19.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="17" fill="' + RD + '">%</text>'];
     if (kind === "spark" || kind === "sparkW") return [20, 20, '<path d="M10 0C11 7 13 9 20 10C13 11 11 13 10 20C9 13 7 11 0 10C7 9 9 7 10 0Z" fill="' + (kind === "spark" ? G : W) + '"/>'];
+    // ---- Diseño "invierno botánico" (Bonificación de Dic; tarjeta_invierno_botanico.html) ----
+    if (kind === "botBg") {
+      const sp = '<path d="M0 0Q31 19 66 20" stroke="#a7bb8e" stroke-width="1.5" fill="none"/><g stroke="#a7d1ad" stroke-width="1.4" stroke-linecap="round"><path d="M8 5L9-12M8 5L-4 17M15 9L17-9M15 9L3 24M23 12L27-5M23 12L11 29M31 15L37-1M31 15L20 32M40 17L47 3M40 17L30 34M49 19L57 8M49 19L40 33M57 20L65 13M57 20L50 30"/></g>';
+      const snow = '<g stroke="#f5fff9" stroke-width="1" fill="none" stroke-linecap="round"><path d="M0-10V10M-9-5L9 5M-9 5L9-5M-3-8L0-5L3-8M-3 8L0 5L3 8M-7-7L-5-3L-10-2M7 7L5 3L10 2M7-7L5-3L10-2M-7 7L-5 3L-10 2"/></g>';
+      const g = (tr, c) => '<g transform="' + tr + '">' + c + "</g>";
+      return [380, 125, '<g opacity=".95">' + g("translate(-10 1) rotate(15) scale(1.4)", sp) + g("translate(0 -5) rotate(62) scale(1.05)", sp) + g("translate(40 -6) rotate(35) scale(.8)", sp)
+        + g("translate(388 128) rotate(198) scale(1.4)", sp) + g("translate(380 120) rotate(245) scale(1.2)", sp) + g("translate(340 130) rotate(215)", sp) + "</g>"
+        + '<g fill="#bc5860"><circle cx="19" cy="19" r="3.6"/><circle cx="28" cy="16" r="3"/><circle cx="24" cy="25" r="3.4"/><circle cx="354" cy="106" r="3.5"/><circle cx="362" cy="100" r="3"/><circle cx="364" cy="109" r="3.8"/></g>'
+        + '<g opacity=".7">' + g("translate(112 19) scale(.65)", snow) + g("translate(319 62) scale(1.15)", snow) + g("translate(285 105) scale(.7)", snow) + g("translate(166 110) scale(.5)", snow) + "</g>"
+        + '<g fill="#f6df9b" opacity=".9"><circle cx="95" cy="9" r="1.6"/><circle cx="146" cy="24" r="1.5"/><circle cx="296" cy="43" r="1.3"/><circle cx="270" cy="96" r="1.6"/><circle cx="344" cy="61" r="1.5"/><circle cx="75" cy="113" r="1.5"/></g>'];
+    }
+    if (kind === "botCov") return [330, 65, '<g stroke="#83b39e" stroke-width="1" fill="none"><path d="M27 5V27M16 16H38M19 8L35 24M19 24L35 8M301 27V43M293 35H309M295 29L307 41M295 41L307 29"/></g><g fill="#d6b56b"><path d="M48 34L50 40L56 42L50 44L48 50L46 44L40 42L46 40Z"/><path d="M282 5L284 11L290 13L284 15L282 21L280 15L274 13L280 11Z"/></g><g fill="#c3d9cc"><circle cx="15" cy="43" r="2"/><circle cx="63" cy="15" r="1.5"/><circle cx="316" cy="8" r="1.7"/><circle cx="270" cy="47" r="1.8"/></g>'];
+    if (kind === "botBow") return [40, 42, '<path d="M17 15C-3 12 0 1 7 5L17 15C30-5 41 10 17 15Z" fill="#f0d69a" stroke="#c4a15b" stroke-width="1.3"/><path d="M17 15L5 28L13 26L17 34L20 20L29 29L27 20Z" fill="#cfa95e"/><circle cx="17" cy="15" r="3" fill="#ba9448"/>'];
+    if (kind === "botHolly") return [75, 80, '<g fill="none" stroke="#40795a" stroke-width="1.5" stroke-linecap="round"><path d="M75 76Q49 40 34 10M75 76Q44 57 12 47M75 76Q67 39 69 15"/><path d="M42 26L24 16M42 26L47 7M49 39L29 27M49 39L54 18M57 52L36 42M57 52L62 31M65 64L46 58M65 64L69 43M35 57L25 41M35 57L15 60M47 62L35 48M47 62L28 67M58 69L45 54M58 69L41 75M69 30L58 20M69 30L74 8M69 47L59 34M69 47L75 27"/></g><g fill="#b95758"><circle cx="48" cy="55" r="4"/><circle cx="56" cy="59" r="3.5"/><circle cx="49" cy="64" r="3.5"/></g><g fill="#fff"><circle cx="30" cy="25" r="2"/><circle cx="45" cy="38" r="1.7"/><circle cx="24" cy="51" r="2"/></g>'];
     // ---- Diseño "tarjeta invernal" (basado en tarjeta_invernal.html) ----
     if (kind === "lights2") {
       let b = "";
@@ -1929,9 +1972,9 @@ class Component extends DCLogic {
     const hw = this.isHalloweenCard(item), ds = this.isDiscountCard(item);
     return h("div", { className: className, style: Object.assign({ position: "relative", display: "flex", flexDirection: "column", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 18px 30px -14px rgba(17,17,17,.4), 0 4px 12px -8px rgba(17,17,17,.2)" }, sizeStyle) },
       hw ? this.hwBottomDeco(scale) : null,
-      this.cardHeader(r, t, meta, scale, hw, ds),
+      this.cardHeader(r, t, meta, scale, hw, ds, !!item.decBonus),
       this.cardValueBlock(item, r, t, meta, scale),
-      this.cardBenefits(benefits, t, scale),
+      this.cardBenefits(benefits, t, scale, !!item.decBonus),
       this.promoBox(item, t),
       this.cardPriceFooter(item, r, t, scale),
       ds && !this.INVIERNO_PROMO_MES ? this.dsBottomDeco(scale) : null);
@@ -1947,9 +1990,9 @@ class Component extends DCLogic {
       return h("div", { style: { position: "relative", flex: 1, display: "flex", flexDirection: "column", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 4px 16px -10px rgba(17,17,17,.22)" } },
         hw ? this.hwBottomDeco(scale, 118) : null,
         h("div", { style: { padding: "7px", background: "#111", color: "#fff", textAlign: "center", font: "800 11px Nunito", letterSpacing: ".14em" } }, "OPCIÓN " + tag),
-        this.cardHeader(r, t, meta, scale, hw, ds),
+        this.cardHeader(r, t, meta, scale, hw, ds, !!item.decBonus),
         this.cardValueBlock(item, r, t, meta, scale),
-        this.cardBenefits(benefits, t, scale),
+        this.cardBenefits(benefits, t, scale, !!item.decBonus),
         this.promoBox(item, t),
         this.vsPriceFooter(item, r, t, scale),
         ds && !this.INVIERNO_PROMO_MES ? this.dsBottomDeco(scale, 118) : null);
