@@ -1668,7 +1668,7 @@ class Component extends DCLogic {
         ? h("span", { style: { flex: "none", width: "14px", height: "14px", lineHeight: 0, marginTop: "1px" }, dangerouslySetInnerHTML: { __html: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14">' + this.wnSvg("flake", t.chip)[2] + "</svg>" } })
         : h("span", { style: { color: t.chip, fontWeight: 800, fontSize: "13px" } }, "★"),
       h("div", { style: { flex: 1 } },
-        h("div", { style: { font: "800 11px Nunito", color: t.main, textAlign: ds ? "center" : "left" } }, ds ? "¡Descuento sobre descuento!" : "¡Promoción exclusiva!"),
+        h("div", { style: { font: "800 11px Nunito", color: t.main, textAlign: ds ? "center" : "left" } }, ds ? "Aprovecha un descuento del " + window.PC.config.monthlyPromo.pct + "%" : "¡Promoción exclusiva!"),
         h("div", { style: { marginTop: "2px", display: "flex", flexDirection: "column", gap: "6px" } }, rows)));
   }
 
