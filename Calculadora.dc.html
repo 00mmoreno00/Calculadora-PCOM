@@ -1473,22 +1473,20 @@ class Component extends DCLogic {
       return h("div", {
         ref: this.registerCardHeaderEl,
         style: {
-          position: "relative", overflow: "hidden",
+          position: "relative", zIndex: 2,
           boxSizing: "border-box", display: "flex", flexDirection: "column",
-          padding: px(50) + " " + px(18) + " " + px(20),
-          minHeight: syncedH ? syncedH + "px" : px(140),
-          background: "linear-gradient(110deg," + t.main + "," + t.accent + ")", color: "#fff"
+          padding: px(26) + " " + px(18) + " " + px(20),
+          minHeight: syncedH ? syncedH + "px" : "auto",
+          background: "linear-gradient(115deg," + t.main + "," + t.accent + ")", color: "#fff"
         }
       },
-        w("lights", "100%", { top: 0, left: 0, height: px(26), par: "xMidYMin slice", key: "l" }),
-        w("gift", 30, { top: px(40), left: px(12), key: "g" }),
-        w("flake", 14, { top: px(32), left: "44%", opacity: .9, key: "f1" }),
-        w("flake", 10, { top: px(36), left: "28%", opacity: .7, key: "f2" }),
-        w("sparkW", 9, { top: px(64), right: px(8), opacity: .85, key: "s1" }),
-        w("drift", "100%", { bottom: 0, left: 0, height: px(12), par: "xMidYMax slice", key: "d" }),
-        h("div", { key: "name", style: { position: "absolute", top: px(30), right: px(14), border: "1.5px solid rgba(255,255,255,.6)", borderRadius: "999px", padding: px(2) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".06em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge || "Complemento"),
-        h("div", { key: "title", style: { position: "relative", margin: px(4) + " 0 " + px(13) + " " + px(43), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
-        h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.5 Nunito" } }, meta.tagline));
+        w("pinesH", 90, { bottom: 0, right: 0, opacity: .23, key: "ph" }),
+        h("div", { key: "name", style: { position: "relative", alignSelf: "flex-end", marginBottom: px(6), border: "1px solid rgba(255,255,255,.5)", borderRadius: "999px", padding: px(3) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".04em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge || "Complemento"),
+        h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(8), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
+        h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.4 Nunito" } }, meta.tagline),
+        w("wave", "100%", { bottom: "-1px", left: 0, height: px(10), par: "none", key: "wv" }),
+        w("hang", "100%", { left: 0, bottom: px(-45), height: px(49), par: "xMidYMin meet", zIndex: 3, key: "hg" }),
+        w("lights2", "100%", { top: 0, left: 0, height: px(23), par: "none", zIndex: 4, key: "l" }));
     }
     // ds (Promo del mes, anual): encabezado "Descuento sobre descuento" con
     // etiquetas, cupones y destellos (ver dsDeco). Conserva el color del producto.
@@ -1565,16 +1563,7 @@ class Component extends DCLogic {
     const wn = ds && this.INVIERNO_PROMO_MES;
     const w = (kind, size, st) => this.wnDeco(kind, size * s, st);
     return h("div", { style: { position: "relative", padding: ds ? px(31) + " " + px(18) + " " + px(22) : px(18) + " " + px(18) + " " + px(10), textAlign: "center", minHeight: px(120), display: "flex", flexDirection: "column", justifyContent: "center" } },
-      wn ? [
-        w("bauble", 15, { top: 0, left: px(16), key: "b1" }),
-        w("baubleG", 11, { top: 0, left: px(38), key: "b2" }),
-        w("baubleB", 14, { top: 0, right: px(20), key: "b3" }),
-        w("spark", 11, { top: px(16), right: px(48), key: "s1" }),
-        w("gift", 32, { top: px(54), left: px(-7), key: "g1" }),
-        w("tag", 34, { top: px(60), right: px(-6), transform: "rotate(-14deg)", key: "tg" }),
-        w("flakeB", 12, { top: px(96), left: px(14), key: "f1" }),
-        w("flakeB", 10, { top: px(98), right: px(28), key: "f2" })
-      ] : ds ? [
+      wn ? null : ds ? [
         dd("spark", { top: px(10), left: px(15), key: "s1" }),
         dd("percent", { top: px(10), left: px(55), key: "p1", size: 17 }),
         dd("spark", { top: px(17), right: px(21), key: "s2" }),
@@ -1655,7 +1644,7 @@ class Component extends DCLogic {
     if (ds) {
       const extraPct = Number(c.monthlyPct) || 0, customPct = Number(c.customPct) || 0;
       const parts = (zonePct > 0 ? [Math.round(zonePct) + "%"] : []).concat(extraPct > 0 ? [Math.round(extraPct) + "%"] : []).concat(customPct > 0 ? [Math.round(customPct) + "%"] : []);
-      if (parts.length) rows.push(h("div", { key: "dsline", style: { font: "800 16px Nunito", color: t.main, textAlign: "center" } }, parts.join(" + ")));
+      if (parts.length) rows.push(h("div", { key: "dsline", style: { font: (this.INVIERNO_PROMO_MES ? "800 27px/1.15 Nunito" : "800 16px Nunito"), color: t.main, textAlign: "center" } }, parts.join(" + ")));
     }
 
     // 2) Descuento de zona (solo se muestra; ya está aplicado en el precio)
@@ -1685,10 +1674,17 @@ class Component extends DCLogic {
     }
 
     if (!rows.length) return null;
+    // Diseño invernal (tarjeta_invernal.html): pinos a la izquierda, regalos a la derecha.
+    if (ds && this.INVIERNO_PROMO_MES) {
+      const w = (kind, size, st) => this.wnDeco(kind, size, st);
+      return h("div", { style: { position: "relative", overflow: "hidden", margin: "0 18px 14px", padding: "10px 40px 11px", borderRadius: "8px", background: "linear-gradient(110deg," + t.soft + ",#fff)", border: "1px dashed " + t.chip, textAlign: "center" } },
+        w("pinesO", 53, { bottom: "-2px", left: 0, key: "po" }),
+        h("div", { key: "lg", style: { position: "relative", zIndex: 1, font: "800 11px Nunito", color: t.main } }, "Aprovecha un descuento del:"),
+        h("div", { key: "rows", style: { position: "relative", zIndex: 1, marginTop: "3px", display: "flex", flexDirection: "column", gap: "6px" } }, rows),
+        w("giftsO", 49, { bottom: 0, right: "2px", key: "go" }));
+    }
     return h("div", { style: { position: "relative", margin: "0 18px 14px", padding: "9px 12px", borderRadius: "9px", background: t.soft, border: "1px dashed " + t.chip, display: "flex", gap: "8px", alignItems: "flex-start" } },
-      ds && this.INVIERNO_PROMO_MES
-        ? h("span", { style: { flex: "none", width: "14px", height: "14px", lineHeight: 0, marginTop: "1px" }, dangerouslySetInnerHTML: { __html: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14">' + this.wnSvg("flake", t.chip)[2] + "</svg>" } })
-        : h("span", { style: { color: t.chip, fontWeight: 800, fontSize: "13px" } }, "★"),
+      h("span", { style: { color: t.chip, fontWeight: 800, fontSize: "13px" } }, "★"),
       h("div", { style: { flex: 1 } },
         h("div", { style: { font: "800 11px Nunito", color: t.main, textAlign: ds ? "center" : "left" } }, ds ? "Aprovecha un descuento del:" : "¡Promoción exclusiva!"),
         h("div", { style: { marginTop: "2px", display: "flex", flexDirection: "column", gap: "6px" } }, rows)));
@@ -1807,6 +1803,22 @@ class Component extends DCLogic {
     if (kind === "tag") return [44, 26, '<path d="M11 1H41Q43 1 43 3V23Q43 25 41 25H11L1 13Z" fill="' + G + '"/><circle cx="10" cy="13" r="2.6" fill="#fff"/>'
       + '<text x="27" y="19.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="17" fill="' + RD + '">%</text>'];
     if (kind === "spark" || kind === "sparkW") return [20, 20, '<path d="M10 0C11 7 13 9 20 10C13 11 11 13 10 20C9 13 7 11 0 10C7 9 9 7 10 0Z" fill="' + (kind === "spark" ? G : W) + '"/>'];
+    // ---- Diseño "tarjeta invernal" (basado en tarjeta_invernal.html) ----
+    if (kind === "lights2") {
+      let b = "";
+      [[19, 10], [57, 7], [95, 13], [133, 7], [171, 13], [209, 7], [247, 13], [285, 7], [323, 13], [361, 7]].forEach(p => {
+        b += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="6" ry="8" fill="#ffd13b" opacity=".28"/><ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="3" ry="4.5" fill="#fff4a1"/>';
+      });
+      return [380, 23, '<path d="M0 2Q19 16 38 5Q57 0 76 9Q95 16 114 5Q133 0 152 9Q171 16 190 5Q209 0 228 9Q247 16 266 5Q285 0 304 9Q323 16 342 5Q361 0 380 5" fill="none" stroke="#b6c094" stroke-width="1.2"/>' + b];
+    }
+    if (kind === "hang") return [380, 49, '<defs><linearGradient id="wn-gold-star" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a9"/><stop offset=".5" stop-color="#e9ba4d"/><stop offset="1" stop-color="#c99532"/></linearGradient></defs>'
+      + '<g stroke="#c7ad70" stroke-width=".8"><path d="M24 2V25M49 3V13M72 4V19M313 4V14M337 4V29M360 3V17"/></g>'
+      + '<g fill="url(#wn-gold-star)" stroke="#c9a14f" stroke-width=".4"><path d="M24 25l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/><path d="M49 13l2.4 5 5.6.8-4 4 .9 5.5-4.9-2.7-4.9 2.7.9-5.5-4-4 5.6-.8Z"/><path d="M337 29l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/><path d="M313 14l2 4 4.5.7-3.3 3.2.8 4.6-4-2.2-4 2.2.8-4.6-3.3-3.2 4.5-.7Z"/></g>'
+      + '<g fill="#a4cec1" stroke="#83b7a6" stroke-width=".4"><path d="M72 19l2 4 4.5.7-3.3 3.2.8 4.6-4-2.2-4 2.2.8-4.6-3.3-3.2 4.5-.7Z"/><path d="M360 17l2.4 5 5.6.8-4 4 .9 5.5-4.9-2.7-4.9 2.7.9-5.5-4-4 5.6-.8Z"/></g>'];
+    if (kind === "wave") return [380, 10, '<path d="M0 5Q45 -3 95 5T190 5T285 5T380 5V10H0Z" fill="#fff"/>'];
+    if (kind === "pinesH") return [110, 100, '<g fill="#bce8cf"><path d="M64 7L42 41H52L35 65H48L25 93H103L80 65H93L76 41H86Z"/><path d="M20 33L5 55H12L0 77H9L0 99H44L32 77H39L26 55H34Z"/></g>'];
+    if (kind === "pinesO") return [80, 85, '<path d="M27 9L11 35H19L5 55H14L0 75H54L40 55H49L35 35H43Z" fill="#147649"/><path d="M27 9L18 24L24 22L28 26L34 22ZM11 35L21 32L26 37L35 33L43 35L39 29L16 29Z" fill="#f4fffa"/><path d="M57 34L44 53H50L37 70H43L31 82H80L67 70H73L64 53H70Z" fill="#49a778"/><path d="M57 34L49 46L57 43L65 46Z" fill="#fff"/><path d="M0 79Q20 72 39 80T80 78V85H0Z" fill="#fff"/>'];
+    if (kind === "giftsO") return [70, 60, '<rect x="4" y="23" width="37" height="34" rx="2" fill="#178454"/><rect x="1" y="20" width="43" height="8" rx="2" fill="#269b65"/><path d="M21 20V57" stroke="#e3bd60" stroke-width="7"/><path d="M22 21C-3 12 11 -1 22 21C46 -2 47 15 22 21Z" fill="none" stroke="#d7ad49" stroke-width="3"/><rect x="39" y="37" width="28" height="20" rx="2" fill="#d2a54c"/><rect x="36" y="33" width="34" height="7" rx="2" fill="#e5c06d"/><path d="M53 33V57" stroke="#fff4d0" stroke-width="5"/><path d="M53 34C34 19 48 18 53 34C69 18 76 29 53 34Z" fill="none" stroke="#e7c77b" stroke-width="2.5"/>'];
     return [1, 1, ""];
   }
   // Figura posicionada (absoluta, sin capturar clics). w en px, o "100%"
@@ -1917,7 +1929,6 @@ class Component extends DCLogic {
     const hw = this.isHalloweenCard(item), ds = this.isDiscountCard(item);
     return h("div", { className: className, style: Object.assign({ position: "relative", display: "flex", flexDirection: "column", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 18px 30px -14px rgba(17,17,17,.4), 0 4px 12px -8px rgba(17,17,17,.2)" }, sizeStyle) },
       hw ? this.hwBottomDeco(scale) : null,
-      ds && this.INVIERNO_PROMO_MES ? this.wnBottomDeco(scale) : null,
       this.cardHeader(r, t, meta, scale, hw, ds),
       this.cardValueBlock(item, r, t, meta, scale),
       this.cardBenefits(benefits, t, scale),
@@ -1935,7 +1946,6 @@ class Component extends DCLogic {
       const hw = this.isHalloweenCard(item), ds = this.isDiscountCard(item);
       return h("div", { style: { position: "relative", flex: 1, display: "flex", flexDirection: "column", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 4px 16px -10px rgba(17,17,17,.22)" } },
         hw ? this.hwBottomDeco(scale, 118) : null,
-        ds && this.INVIERNO_PROMO_MES ? this.wnBottomDeco(scale, 118) : null,
         h("div", { style: { padding: "7px", background: "#111", color: "#fff", textAlign: "center", font: "800 11px Nunito", letterSpacing: ".14em" } }, "OPCIÓN " + tag),
         this.cardHeader(r, t, meta, scale, hw, ds),
         this.cardValueBlock(item, r, t, meta, scale),
