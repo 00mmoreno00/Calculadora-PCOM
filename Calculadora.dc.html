@@ -75,6 +75,7 @@ class Component extends DCLogic {
 
     // Asesor + cliente
     advisorId: "",
+    advisorPhone: "", // solo en memoria (no está en DRAFT_FIELDS): teléfono tecleado por asesores sin número en el catálogo
     clientName: "",
     clientPhone: "",
     clientStatus: "Prospecto",
@@ -145,7 +146,7 @@ class Component extends DCLogic {
     const patch = { advisorSearch: v, exportError: "" };
     if (q) {
       const match = this.getAdvisorsWithContactCenter().find(a => U.normalizeText(a.name).indexOf(q) >= 0);
-      if (match) patch.advisorId = match.id;
+      if (match) { if (match.id !== this.state.advisorId) patch.advisorPhone = ""; patch.advisorId = match.id; }
     }
     this.setState(patch);
   }
@@ -355,7 +356,7 @@ class Component extends DCLogic {
     const today = U.todayLocal();
     const advs = this.getAdvisorsWithContactCenter();
     this.setState({
-      advisorId: advs[0] ? advs[0].id : "",
+      advisorId: advs[0] ? advs[0].id : "", advisorPhone: "",
       clientName: "", clientPhone: "", clientStatus: "Prospecto",
       stateName: "", zone: "",
       mode: "individual", advisorSearch: "", proposalNotes: "",
@@ -614,7 +615,7 @@ class Component extends DCLogic {
   whatsappLink() {
     const C = window.PC.config;
     const adv = this.getAdvisorsWithContactCenter().find(a => a.id === this.state.advisorId);
-    let phone = (adv && adv.phone) ? adv.phone : C.contactCenter.phone;
+    let phone = (adv && adv.phone) ? adv.phone : (adv && String(this.state.advisorPhone).replace(/\D/g, "").length >= 10 ? this.state.advisorPhone : C.contactCenter.phone);
     phone = String(phone).replace(/\D/g, ""); if (phone.length === 10) phone = "52" + phone;
     const msg = "Hola, me interesa esta propuesta comercial de " + C.company.name + ".";
     return "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg);
@@ -698,7 +699,15 @@ class Component extends DCLogic {
       this.section("Sección 01", "Asesor asignado",
         h("div", null,
           h("input", { style: Object.assign({}, this.st.input, { marginBottom: "8px" }), value: s.advisorSearch, placeholder: "Buscar asesor por nombre…", onChange: e => this.onAdvisorSearch(e.target.value) }),
-          this.select(s.advisorId, v => this.set("advisorId", v), advShown),
+          this.select(s.advisorId, v => this.setState({ advisorId: v, advisorPhone: "", exportError: "" }), advShown),
+          (() => {
+            const cur = this.getAdvisorsWithContactCenter().find(a => a.id === s.advisorId);
+            if (!cur || cur.phone) return null;
+            return h("div", { style: { marginTop: "10px" } },
+              h("label", { style: this.st.label }, "Tu número de WhatsApp"),
+              h("input", { type: "tel", style: this.st.input, value: s.advisorPhone, placeholder: "10 dígitos, ej. 5512345678", onChange: e => this.setState({ advisorPhone: e.target.value, exportError: "" }) }),
+              h("div", { style: { marginTop: "6px", font: "500 11px Nunito", color: "#6B6B73" } }, "Se usa solo para el botón de WhatsApp de la propuesta; no se guarda."));
+          })(),
           advQ ? h("div", { style: { marginTop: "6px", font: "500 11px Nunito", color: "#6B6B73" } }, advShown.length + " asesor(es) coincide(n)") : null)),
 
       // 2. Cliente

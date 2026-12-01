@@ -62,10 +62,11 @@ window.PC.config = (function () {
        { id: "a7", name: "Lizzette Benitez",    email: "lizzette.benitez@propiedades.com",    phone: "5594483642" },
        { id: "a8", name: "Marlen Salinas",    email: "marlen.salinas@propiedades.com",    phone: "5658646765" },
       { id: "a9", name: "Claudia Mariscal", email: "claudia.mariscal@propiedades.com", phone: "5576947101" },
-      // PENDIENTES DE TELÉFONO: quitar el // de cada línea cuando tengan número
-      // { id: "a12", name: "Maribel Mena", email: "maribelmena@propiedades.com", phone: "" },
-      // { id: "a13", name: "Sandra Olmedo", email: "sandraolmedo@propiedades.com", phone: "" },
-      // { id: "a14", name: "Leonardo Lechuga", email: "alfonsolechuga@propiedades.com", phone: "" }
+      // Sin teléfono (phone: ""): la calculadora les pide su número al momento de usarla (no se guarda).
+      { id: "a12", name: "Maribel Mena", email: "maribelmena@propiedades.com", phone: "" },
+      { id: "a13", name: "Sandra Olmedo", email: "sandraolmedo@propiedades.com", phone: "" },
+      { id: "a14", name: "Leonardo Lechuga", email: "alfonsolechuga@propiedades.com", phone: "" },
+      { id: "a15", name: "Jonathan Peralta", email: "jonathanperalta@tuhabi.mx", phone: "" }
     ],
     contactCenter: {
       id: "contactcenter",
