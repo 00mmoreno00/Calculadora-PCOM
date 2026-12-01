@@ -29,8 +29,8 @@ window.PC.config = (function () {
       endsAt: "2026-12-31",
       benefits: [
         "Desbloquea tus leads",
-        "Servicio hasta el **28 de febrero**",
-        "Te regalamos **Diciembre**"
+        "Te regalamos **Diciembre**",
+        "Servicio hasta el **28 de febrero**"
       ]
     },
     zones: [

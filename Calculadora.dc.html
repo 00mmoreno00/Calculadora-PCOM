@@ -1650,7 +1650,7 @@ class Component extends DCLogic {
 
     // Tarjeta "Descuento sobre descuento": zona + adicional en una sola línea
     // (ej. 65% + 50%), centrada y en negritas.
-    const ds = this.isDiscountCard(item);
+    const ds = this.isDiscountCard(item) && !item.decBonus;
     const zonePct = Number(item.result.zoneDiscountPct) || 0;
     if (ds) {
       const extraPct = Number(c.monthlyPct) || 0, customPct = Number(c.customPct) || 0;
@@ -1690,7 +1690,7 @@ class Component extends DCLogic {
         ? h("span", { style: { flex: "none", width: "14px", height: "14px", lineHeight: 0, marginTop: "1px" }, dangerouslySetInnerHTML: { __html: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14">' + this.wnSvg("flake", t.chip)[2] + "</svg>" } })
         : h("span", { style: { color: t.chip, fontWeight: 800, fontSize: "13px" } }, "★"),
       h("div", { style: { flex: 1 } },
-        h("div", { style: { font: "800 11px Nunito", color: t.main, textAlign: ds ? "center" : "left" } }, ds ? "Aprovecha un descuento del " + window.PC.config.monthlyPromo.pct + "%" : "¡Promoción exclusiva!"),
+        h("div", { style: { font: "800 11px Nunito", color: t.main, textAlign: ds ? "center" : "left" } }, ds ? "Aprovecha un descuento del:" : "¡Promoción exclusiva!"),
         h("div", { style: { marginTop: "2px", display: "flex", flexDirection: "column", gap: "6px" } }, rows)));
   }
 
@@ -1710,14 +1710,16 @@ class Component extends DCLogic {
   // Beneficios de la tarjeta: los del producto + los de la Bonificación de Dic si está activa.
   cardBenefitList(item, meta) {
     const DB = window.PC.config.decemberBonus;
-    return item.decBonus && DB ? (meta.benefits || []).concat(DB.benefits) : meta.benefits;
+    // Con la bonificación activa la tarjeta lista SOLO sus beneficios.
+    return item.decBonus && DB ? DB.benefits : meta.benefits;
   }
 
   // ===================== TARJETA "DESCUENTO SOBRE DESCUENTO" (Promo del mes, anual) =====================
   // Se usa en todos los productos cuando la casilla Promo del mes está activa
   // (cfg.monthlyPct solo es > 0 con periodo anual + casilla prendida).
   isDiscountCard(item) {
-    return !!(item && item.cfg && item.cfg.monthlyPct > 0 && item.cfg.period === "anual");
+    // También usa el diseño de temporada la Bonificación de Dic (sin recuadro de %).
+    return !!(item && ((item.cfg && item.cfg.monthlyPct > 0 && item.cfg.period === "anual") || item.decBonus));
   }
   // Adornos dibujados con CSS (sin imágenes). st: posición + key (+ size, bg, rot).
   dsDeco(kind, scale, st) {
