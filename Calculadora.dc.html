@@ -1692,7 +1692,14 @@ class Component extends DCLogic {
         // Características ya registradas para el producto otorgado como
         // promo (mismo catálogo/config que usa cardBenefits) — nunca se
         // redactan aquí.
-        const benefits = (this.pcfg(c.promoProduct).benefits || []).filter(b => b != null && String(b).trim() !== "");
+        // Producto de cortesía: solo una característica fija por producto.
+        const COURTESY_BENEFIT = {
+          prime: "Posiciona tus avisos en los primeros lugares",
+          destacados: "Posiciona tus avisos en los primeros lugares",
+          elite: "Posiciónate sobre los anuncios gratuitos",
+          oportunidades: "Posiciónate sobre los anuncios gratuitos"
+        };
+        const benefits = COURTESY_BENEFIT[c.promoProduct] ? [COURTESY_BENEFIT[c.promoProduct]] : [];
         rows.push(h("div", { key: "cortesia" },
           h("div", { style: { font: "500 11px/1.35 Nunito", color: "#2A2A2E" } }, qty + " × " + name + " de cortesía" + (periodLabel ? " · " + periodLabel : "")),
           benefits.length ? h("div", { style: { marginTop: "8px" } },
