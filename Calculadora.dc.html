@@ -1489,7 +1489,7 @@ class Component extends DCLogic {
         }
       },
         this.wnDeco("botBg", "100%", { top: 0, left: 0, height: "100%", par: "xMidYMid slice", key: "bg" }),
-        h("div", { key: "name", style: { position: "relative", alignSelf: "flex-end", marginBottom: px(6), border: "1px solid rgba(255,255,255,.5)", borderRadius: "999px", padding: px(3) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".04em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge || "Complemento"),
+        meta.badge && h("div", { key: "name", style: { position: "relative", alignSelf: "flex-end", marginBottom: px(6), border: "1px solid rgba(255,255,255,.5)", borderRadius: "999px", padding: px(3) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".04em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge),
         h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(8), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
         h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.4 Nunito" } }, meta.tagline));
     }
@@ -1508,7 +1508,7 @@ class Component extends DCLogic {
         }
       },
         w("pinesH", 90, { bottom: 0, right: 0, opacity: .23, key: "ph" }),
-        h("div", { key: "name", style: { position: "relative", alignSelf: "flex-end", marginBottom: px(6), border: "1px solid rgba(255,255,255,.5)", borderRadius: "999px", padding: px(3) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".04em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge || "Complemento"),
+        meta.badge && h("div", { key: "name", style: { position: "relative", alignSelf: "flex-end", marginBottom: px(6), border: "1px solid rgba(255,255,255,.5)", borderRadius: "999px", padding: px(3) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".04em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge),
         h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(8), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
         h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.4 Nunito" } }, meta.tagline),
         w("wave", "100%", { bottom: "-1px", left: 0, height: px(10), par: "none", key: "wv" }),
@@ -1533,7 +1533,7 @@ class Component extends DCLogic {
         dd("spark", { top: px(10), left: px(90), key: "s1" }),
         dd("percent", { top: px(10), left: px(185), key: "p" }),
         dd("spark", { top: px(59), right: px(7), key: "s2" }),
-        h("div", { key: "name", style: { position: "absolute", top: px(11), right: px(14), border: "1.5px solid rgba(255,255,255,.6)", borderRadius: "999px", padding: px(2) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".06em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge || "Complemento"),
+        meta.badge && h("div", { key: "name", style: { position: "absolute", top: px(11), right: px(14), border: "1.5px solid rgba(255,255,255,.6)", borderRadius: "999px", padding: px(2) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".06em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge),
         h("div", { key: "title", style: { position: "relative", margin: px(4) + " 0 " + px(15) + " " + px(43), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
         h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.5 Nunito" } }, meta.tagline));
     }
