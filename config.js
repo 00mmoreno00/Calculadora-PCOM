@@ -108,9 +108,10 @@ window.PC.config = (function () {
     'Capacitación, actualizaciones y acompañamiento constante'
   ],
       prime: [
-        'Aparecen **por encima** de los destacados',
-        'Se mantienen **fijos** en los resultados de búsqueda',
-        'Etiqueta **"Prime"** de alta visibilidad'
+        'Insignia **Prime** que distingue tus anuncios',
+        'Aparece **por encima** de los anuncios Destacados',
+        '**Máxima exposición** para tus propiedades*',
+        'Capacitación, actualizaciones y acompañamiento constante'
       ]
     },
     productMeta: {
