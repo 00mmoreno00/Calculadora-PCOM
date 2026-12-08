@@ -96,9 +96,10 @@ window.PC.config = (function () {
     'Leads por **WhatsApp incluidos**'
   ],
   oportunidades: [
-    'Consulta todos tus leads **sin límites**',
-    'Posiciónate sobre los anuncios gratuitos',
-    'Leads por **WhatsApp incluidos**'
+    'Aparece **por encima** de los anuncios gratuitos',
+    'Recibe todos tus contactos, **sin límite** por propiedad',
+    'Seguimiento a cada prospecto **en tiempo real**',
+    'Capacitación, actualizaciones y acompañamiento constante'
   ],
   destacados: [
     'Aparece en las **primeras páginas**',
