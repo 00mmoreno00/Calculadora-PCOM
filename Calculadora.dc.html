@@ -167,10 +167,10 @@ class Component extends DCLogic {
 
   // Paleta por producto (verde / dorado / azul) para la propuesta y PDF.
   themes = {
-    green: { main: "#16763F", accent: "#1E9D5B", soft: "#E4F5EC", border: "#C3E7D2", chip: "#1E9D5B" },
-    gold:  { main: "#8A6410", accent: "#C58A1A", soft: "#FAF2DC", border: "#EAD8A6", chip: "#C58A1A" },
-    blue:  { main: "#1B4F9E", accent: "#2A6FDB", soft: "#E7F0FC", border: "#C4DAF6", chip: "#2A6FDB" },
-    olive: { main: "#588100", accent: "#6F9E0A", soft: "#EFF5DE", border: "#D6E5AC", chip: "#6F9E0A" }
+    green: { main: "#0B3D26", accent: "#146B3F", soft: "#E4F5EC", border: "#C3E7D2", chip: "#1E9D5B" },
+    gold:  { main: "#4F3606", accent: "#7A5508", soft: "#FAF2DC", border: "#EAD8A6", chip: "#C58A1A" },
+    blue:  { main: "#0F2B5E", accent: "#1B4F9E", soft: "#E7F0FC", border: "#C4DAF6", chip: "#2A6FDB" },
+    olive: { main: "#2F4300", accent: "#476A00", soft: "#EFF5DE", border: "#D6E5AC", chip: "#6F9E0A" }
   };
 
   // ===================== CICLO DE VIDA =====================
@@ -1476,11 +1476,11 @@ class Component extends DCLogic {
     const SOLID = {
       destacado: { background: "#F8D56B", color: "#4A3800" },
       destacados: { background: "#F8D56B", color: "#4A3800" },
-      exclusivo: { background: "#0B7D4F", color: "#fff" },
-      prime: { background: "#1F63F5", color: "#fff" }
+      exclusivo: { background: "#2EC47D", color: "#05301D" },
+      prime: { background: "#5B93FF", color: "#06214F" }
     };
     const look = SOLID[key]
-      ? Object.assign({ borderRadius: px(4), padding: px(3) + " " + px(9), border: "2px solid #fff", boxShadow: "0 1px 4px rgba(0,0,0,.25)" }, SOLID[key])
+      ? Object.assign({ borderRadius: px(4), padding: px(4) + " " + px(10) }, SOLID[key])
       : { border: "1.5px solid rgba(255,255,255,.6)", borderRadius: "999px", padding: px(3) + " " + px(9) };
     return h("div", { key: st && st.key, style: Object.assign({ font: "800 " + px(10) + " Nunito", letterSpacing: ".05em", textTransform: "uppercase", whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", boxSizing: "border-box" }, look, st) }, meta.badge);
   }
