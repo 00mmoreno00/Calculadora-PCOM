@@ -1513,27 +1513,22 @@ class Component extends DCLogic {
         (meta.badge && r.productId !== "elite") ? null : h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(8), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
         h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.4 Nunito" } }, meta.tagline));
     }
-    // ds + invierno: luces navideñas arriba, regalo junto al título, copos y
-    // borde de nieve abajo (ver wnDeco). Conserva el color del producto.
+    // ds + invierno (Promo del mes, anual): encabezado verde con ramas de pino
+    // y destellos (diseño tarjeta_navidad_sin_borde.html).
     if (ds && this.INVIERNO_PROMO_MES) {
-      const w = (kind, size, st) => this.wnDeco(kind, typeof size === "number" ? size * s : size, st);
       return h("div", {
         ref: this.registerCardHeaderEl,
         style: {
-          position: "relative", zIndex: 2,
+          position: "relative", overflow: "hidden", zIndex: 2,
           boxSizing: "border-box", display: "flex", flexDirection: "column",
-          padding: px(26) + " " + px(18) + " " + px(20),
-          minHeight: syncedH ? syncedH + "px" : "auto",
-          background: "linear-gradient(115deg," + t.main + "," + t.accent + ")", color: "#fff"
+          padding: px(32) + " " + px(20) + " " + px(16),
+          minHeight: syncedH ? syncedH + "px" : px(128),
+          background: "linear-gradient(120deg,#354c13,#244b26)", color: "#fff"
         }
       },
-        w("pinesH", 90, { bottom: 0, right: 0, opacity: .23, key: "ph" }),
-        this.badgeTag(meta, s, { key: "name", position: "relative", alignSelf: "flex-start", marginBottom: px(6) }),
-        (meta.badge && r.productId !== "elite") ? null : h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(8), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
-        h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.4 Nunito" } }, meta.tagline),
-        w("wave", "100%", { bottom: "-1px", left: 0, height: px(10), par: "none", key: "wv" }),
-        w("hang", "100%", { left: 0, bottom: px(-45), height: px(49), par: "xMidYMin meet", zIndex: 3, key: "hg" }),
-        w("lights2", "100%", { top: 0, left: 0, height: px(23), par: "none", zIndex: 4, key: "l" }));
+        h("div", { key: "bg", "aria-hidden": "true", style: { position: "absolute", inset: 0, lineHeight: 0, pointerEvents: "none" }, dangerouslySetInnerHTML: { __html: this.navHeadSvg() } }),
+        h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(6), font: "800 " + px(20) + "/1.15 Nunito" } }, r.productName),
+        h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.35 Nunito", maxWidth: "88%" } }, meta.tagline));
     }
     // ds (Promo del mes, anual): encabezado "Descuento sobre descuento" con
     // etiquetas, cupones y destellos (ver dsDeco). Conserva el color del producto.
@@ -1599,8 +1594,34 @@ class Component extends DCLogic {
         h("div", { style: { font: "800 " + px(16) + " Nunito", letterSpacing: "-.01em" } }, r.productName)),
       h("div", { style: { font: "500 " + px(11.5) + "/1.35 Nunito", color: "rgba(255,255,255,.88)", marginTop: px(6), width: "100%" } }, meta.tagline));
   }
-  cardValueBlock(item, r, t, meta, scale) {
-    const h = React.createElement, s = scale || 1, px = (n) => this.px(n, s);
+  // SVG del encabezado de la Promo del mes (ramas de pino y destellos).
+  // Cadena SVG (no React) para que html2canvas la pinte igual en el PDF.
+  navHeadSvg() {
+    const T1 = "M0 0 Q-8 24 -23 36 L-13 35 Q-24 53 -36 61 L-21 59 Q-32 80 -49 89 Q-23 91 0 82 Q23 91 49 89 Q32 80 21 59 L36 61 Q24 53 13 35 L23 36 Q8 24 0 0Z";
+    const T2 = "M0 5 L0 82 Q-23 91 -49 89 Q-30 75 -21 59 L-36 61 Q-20 48 -13 35 L-23 36Z";
+    const trees = [[15, 133, .31, "#537b35", .4], [68, 107, .57, "#87a94c", .75], [116, 139, .25, "#60883b", .5], [157, 132, .32, "#547e39", .55], [198, 116, .48, "#72984a", .6], [248, 122, .42, "#91b65a", .65], [286, 97, .67, "#9abb59", .8], [325, 138, .26, "#537b35", .55], [368, 121, .43, "#739c49", .65], [412, 115, .49, "#71934b", .6], [456, 70, .94, "#a0bd60", .8], [492, 122, .42, "#527c36", .5]];
+    const sparks = "22,87,12;360,32,8;16,42,4;68,8,12;87,144,8;210,127,4;100,12,12;448,63,4;404,53,4;349,151,4;67,146,12;291,102,4;179,40,12;154,96,12;261,101,8;253,101,8;18,26,4;372,129,4;256,20,4;297,158,8;289,31,4;347,46,8;431,88,8;395,155,8;130,29,4;38,47,12;196,43,4;351,136,4;213,44,4;457,91,12;264,99,4;484,65,4;292,20,12;417,107,12;34,76,4;441,69,8;22,110,4;92,103,4;450,89,4;82,125,4;134,38,12;19,57,8;412,42,8;312,112,12;302,125,8;76,139,8;76,5,12;355,35,4;140,154,8;334,66,12;136,106,4;73,39,4;208,27,4;17,117,4;41,33,8;69,80,8;207,129,4;323,45,4";
+    let g = '<defs><radialGradient id="navGlow"><stop stop-color="#fffbd1" stop-opacity=".95"/><stop offset=".25" stop-color="#ffdc64" stop-opacity=".55"/><stop offset="1" stop-color="#ffdc64" stop-opacity="0"/></radialGradient></defs>';
+    trees.forEach(a => { g += '<g transform="translate(' + a[0] + " " + a[1] + ") scale(" + a[2] + ')" fill="' + a[3] + '" opacity="' + a[4] + '"><path d="' + T1 + '"/><path d="' + T2 + '" fill="#b2ce75" opacity=".22"/></g>'; });
+    sparks.split(";").forEach(p => { const v = p.split(",").map(Number), x = v[0], y = v[1], r = v[2], q = r / 2;
+      g += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#navGlow)" opacity=".65"/><path d="M' + (x - q) + " " + y + "h" + r + "M" + x + " " + (y - q) + "v" + r + '" stroke="#fff0a6" stroke-width=".7" opacity=".85"/>'; });
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 164" preserveAspectRatio="none" width="100%" height="100%">' + g + "</svg>";
+  }
+  // Destellos del recuadro de descuento (Promo del mes).
+  navOfferSvg() {
+    const S = [[83, 64, 1.05], [60, 80, .43], [99, 47, .34], [106, 77, .26], [48, 57, .22], [69, 44, .15], [33, 63, .14], [365, 64, 1.05], [345, 80, .43], [385, 47, .34], [392, 77, .26], [331, 57, .22], [407, 64, .15], [376, 92, .15], [57, 95, .12]];
+    let g = '<defs><radialGradient id="navOfferGlow"><stop stop-color="#fff9c5" stop-opacity=".9"/><stop offset=".2" stop-color="#ffe77d" stop-opacity=".45"/><stop offset="1" stop-color="#ffd65e" stop-opacity="0"/></radialGradient></defs>';
+    S.forEach(a => { g += '<g transform="translate(' + a[0] + " " + a[1] + ") scale(" + a[2] + ')"><circle r="23" fill="url(#navOfferGlow)"/><path d="M0 -17Q1 -1 17 0Q1 1 0 17Q-1 1 -17 0Q-1 -1 0 -17Z" fill="#fff5bc"/><circle r="2.5" fill="#fffef1"/></g>'; });
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 110" preserveAspectRatio="none" width="100%" height="100%">' + g + "</svg>";
+  }
+  // Listón pastel a cada lado del recuadro de descuento (right: espejado).
+  navRibbon(right) {
+    const h = React.createElement;
+    const st = { position: "absolute", top: "28%", height: "51%", width: "27px", opacity: .85, lineHeight: 0, pointerEvents: "none" };
+    if (right) { st.right = "-20px"; st.transform = "scaleX(-1)"; } else { st.left = "-20px"; }
+    return h("div", { key: right ? "rr" : "rl", "aria-hidden": "true", style: st, dangerouslySetInnerHTML: { __html: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%"><defs><linearGradient id="navRib" x1="0" y1="0" x2="1" y2=".18"><stop offset="0" stop-color="#d7dda9"/><stop offset=".48" stop-color="#f4f7e4"/><stop offset="1" stop-color="#c5cf91"/></linearGradient></defs><polygon points="0,0 100,0 100,100 0,100 36,50" fill="url(#navRib)"/></svg>' } });
+  }
+  cardValueBlock(item, r, t, meta, scale) {    const h = React.createElement, s = scale || 1, px = (n) => this.px(n, s);
     const d = this.cardDisplayValue(item);
     const hw = this.isHalloweenCard(item);
     const ds = this.isDiscountCard(item);
@@ -1608,7 +1629,7 @@ class Component extends DCLogic {
     const dd = (kind, st) => this.dsDeco(kind, s, st);
     const wn = ds && this.INVIERNO_PROMO_MES;
     const w = (kind, size, st) => this.wnDeco(kind, size * s, st);
-    return h("div", { style: { position: "relative", padding: ds ? px(31) + " " + px(18) + " " + px(22) : px(18) + " " + px(18) + " " + px(10), textAlign: "center", minHeight: px(120), display: "flex", flexDirection: "column", justifyContent: "center" } },
+    return h("div", { style: { position: "relative", padding: wn ? px(24) + " " + px(18) + " " + px(18) : ds ? px(31) + " " + px(18) + " " + px(22) : px(18) + " " + px(18) + " " + px(10), textAlign: "center", minHeight: px(120), display: "flex", flexDirection: "column", justifyContent: "center" } },
       item.decBonus ? this.wnDeco("botCov", "100%", { top: px(14), left: 0, height: px(65), par: "xMidYMid meet", key: "bcov" }) : null,
       wn ? null : ds ? [
         dd("spark", { top: px(10), left: px(15), key: "s1" }),
@@ -1631,7 +1652,7 @@ class Component extends DCLogic {
       h("div", { style: { font: "600 " + px(11) + " Nunito", color: "#6B6B73", marginBottom: px(5) } }, meta.valueLabel),
       d.bigNum != null
         ? h("div", null,
-          h("div", { style: { font: "800 " + px(46) + "/1 Nunito", color: t.main, letterSpacing: "-.02em" } }, d.bigNum),
+          h("div", { style: { font: "800 " + px(46) + "/1 Nunito", color: wn ? "#39580c" : t.main, letterSpacing: "-.02em" } }, d.bigNum),
           d.unit ? h("div", { style: { font: "600 " + px(12.5) + " Nunito", color: "#6B6B73", marginTop: px(3) } }, d.unit) : null)
         : h("div", { style: { font: "800 " + px(27) + "/1.12 Nunito", color: t.main, letterSpacing: "-.01em" } }, d.bigText + (d.unit ? " " + d.unit : "")));
   }
@@ -1702,7 +1723,7 @@ class Component extends DCLogic {
     if (ds) {
       const extraPct = Number(c.monthlyPct) || 0, customPct = Number(c.customPct) || 0;
       const parts = (c.showZoneDiscount && zonePct > 0 ? [Math.round(zonePct) + "%"] : []).concat(extraPct > 0 ? [Math.round(extraPct) + "%"] : []).concat(c.promoOn && c.showDiscountPct && customPct > 0 ? [Math.round(customPct) + "%"] : []);
-      if (parts.length) rows.push(h("div", { key: "dsline", style: { font: (this.INVIERNO_PROMO_MES ? "800 27px/1.15 Nunito" : "800 16px Nunito"), color: t.main, textAlign: "center" } }, parts.join(" + ")));
+      if (parts.length) rows.push(h("div", { key: "dsline", style: { font: (this.INVIERNO_PROMO_MES ? "800 27px/1.15 Nunito" : "800 16px Nunito"), color: this.INVIERNO_PROMO_MES ? "#39580c" : t.main, textAlign: "center" } }, parts.join(" + ")));
     }
 
     // 2) Descuento de zona (solo se muestra; ya está aplicado en el precio)
@@ -1739,14 +1760,15 @@ class Component extends DCLogic {
     }
 
     if (!rows.length) return null;
-    // Diseño invernal (tarjeta_invernal.html): pinos a la izquierda, regalos a la derecha.
+    // Diseño de temporada (tarjeta_navidad_sin_borde.html): panel verde pastel
+    // con listones a los lados y destellos.
     if (ds && this.INVIERNO_PROMO_MES) {
-      const w = (kind, size, st) => this.wnDeco(kind, size, st);
-      return h("div", { style: { position: "relative", overflow: "hidden", margin: "0 18px 14px", padding: "10px 40px 11px", borderRadius: "8px", background: "linear-gradient(110deg," + t.soft + ",#fff)", border: "1px dashed " + t.chip, textAlign: "center" } },
-        w("pinesO", 36, { bottom: "-2px", left: 0, key: "po" }),
-        h("div", { key: "lg", style: { position: "relative", zIndex: 1, font: "800 11px Nunito", color: t.main } }, "Aprovecha un descuento del:"),
-        h("div", { key: "rows", style: { position: "relative", zIndex: 1, marginTop: "3px", display: "flex", flexDirection: "column", gap: "6px" } }, rows),
-        w("giftsO", 36, { bottom: 0, right: "2px", key: "go" }));
+      return h("div", { style: { position: "relative", margin: "0 24px 16px", color: "#39580c" } },
+        this.navRibbon(false), this.navRibbon(true),
+        h("div", { style: { position: "relative", zIndex: 1, overflow: "hidden", boxSizing: "border-box", borderRadius: "12px", background: "linear-gradient(115deg,#eff5df,#f8faef 52%,#eff5df)", padding: "10px 6px", minHeight: "82px", textAlign: "center" } },
+          h("div", { key: "sp", "aria-hidden": "true", style: { position: "absolute", inset: 0, opacity: .35, lineHeight: 0, pointerEvents: "none" }, dangerouslySetInnerHTML: { __html: this.navOfferSvg() } }),
+          h("div", { key: "lg", style: { position: "relative", zIndex: 1, font: "700 12px Nunito", color: "#39580c" } }, "Aprovecha un descuento del:"),
+          h("div", { key: "rows", style: { position: "relative", zIndex: 1, marginTop: "4px", display: "flex", flexDirection: "column", gap: "6px" } }, rows)));
     }
     return h("div", { style: { position: "relative", margin: "0 18px 14px", padding: "9px 12px", borderRadius: "9px", background: t.soft, border: "1px dashed " + t.chip, display: "flex", gap: "8px", alignItems: "flex-start" } },
       h("span", { style: { color: t.chip, fontWeight: 800, fontSize: "13px" } }, "★"),
