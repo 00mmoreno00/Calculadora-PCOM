@@ -102,9 +102,10 @@ window.PC.config = (function () {
     'Capacitación, actualizaciones y acompañamiento constante'
   ],
   destacados: [
-    'Aparece en las **primeras páginas**',
-    '**Asignación inteligente** de tus anuncios',
-    'Leads por **WhatsApp incluidos**'
+    'Insignia **Destacado** que resalta tu anuncio',
+    'Aparece **por encima** de Oportunidades Ilimitadas',
+    '**Más vistas** y posibilidades de contacto*',
+    'Capacitación, actualizaciones y acompañamiento constante'
   ],
       prime: [
         'Aparecen **por encima** de los destacados',
