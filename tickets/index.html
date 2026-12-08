@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickets de atención</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#fff; --ink:#1c2433; --muted:#6b7588; --line:#e2e6ee;
+    --brand:#2f5bea; --brand-d:#2347c0;
+    --ok:#1e9e62; --warn:#e0922b; --bad:#d9433f; --info:#2f7fd8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  header h1{font-size:18px;margin:0}
+  nav{display:flex;gap:6px}
+  nav button{border:0;background:transparent;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+  nav button.active{background:var(--brand);color:#fff}
+  nav button:not(.active):hover{background:var(--bg)}
+  .tools{margin-left:auto;display:flex;gap:8px}
+  main{max-width:1200px;margin:24px auto;padding:0 24px}
+  .panel{display:none}.panel.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  h2{font-size:17px;margin:0 0 16px}
+  label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #c5d3ff;border-color:var(--brand)}
+  textarea{min-height:110px;resize:vertical}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .full{grid-column:1/-1}
+  .btn{border:1px solid var(--line);background:#fff;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .btn:hover{background:var(--bg)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-d)}
+  .btn.danger{color:var(--bad)}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .actions{display:flex;gap:10px;margin-top:18px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .kpi b{display:block;font-size:30px;line-height:1.1}
+  .kpi span{font-size:12px;color:var(--muted);font-weight:600}
+  .kpi.bad b{color:var(--bad)}.kpi.ok b{color:var(--ok)}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+  .bar-row{display:grid;grid-template-columns:130px 1fr 34px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
+  .bar{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--brand);border-radius:6px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+  td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr.row{cursor:pointer}tr.row:hover td{background:#f8faff}
+  .tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
+  .st-Nuevo{background:#e6f0ff;color:#1d5fc4}.st-En\ proceso{background:#fff1dc;color:#a85f00}
+  .st-En\ espera{background:#efe9ff;color:#6a43c2}.st-Resuelto{background:#dff5ea;color:#16754a}
+  .st-Cerrado{background:#eceff4;color:#5a6477}
+  .pr-Baja{background:#eceff4;color:#5a6477}.pr-Media{background:#e6f0ff;color:#1d5fc4}
+  .pr-Alta{background:#fff1dc;color:#a85f00}.pr-Crítica{background:#fde3e2;color:#b42a26}
+  .filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .sla-bad{color:var(--bad);font-weight:700}.sla-ok{color:var(--muted)}
+  .empty{text-align:center;color:var(--muted);padding:30px}
+  .detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0;font-size:13px}
+  .meta div{background:var(--bg);border-radius:8px;padding:8px 10px}
+  .meta small{display:block;color:var(--muted);font-size:11px;font-weight:600}
+  .desc{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:12px;font-size:14px}
+  .log{border-left:3px solid var(--line);margin:0 0 0 6px;padding:0 0 0 14px}
+  .log div{margin-bottom:12px;font-size:13px}
+  .log small{color:var(--muted);display:block}
+  .log .sys{color:var(--muted);font-style:italic}
+  .toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1}
+  @media(max-width:800px){.filters{grid-template-columns:1fr 1fr}.tools{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎫 Tickets de atención</h1>
+  <nav>
+    <button data-p="alta" class="active">1 · Alta</button>
+    <button data-p="resumen">2 · Resumen</button>
+    <button data-p="seguimiento">3 · Seguimiento</button>
+  </nav>
+  <div class="tools">
+    <button class="btn sm" id="expCsv">Exportar CSV</button>
+    <button class="btn sm" id="expJson">Respaldo JSON</button>
+    <button class="btn sm" id="impJson">Restaurar</button>
+    <input type="file" id="impFile" accept=".json" hidden>
+  </div>
+</header>
+
+<main>
+<!-- ALTA -->
+<section class="panel active" id="p-alta">
+  <div class="card">
+    <h2>Nuevo ticket</h2>
+    <form id="form" autocomplete="off">
+      <div class="grid">
+        <div><label>Nombre del solicitante *</label><input name="cliente" required></div>
+        <div><label>Correo *</label><input name="correo" type="email" required></div>
+        <div><label>Teléfono</label><input name="telefono"></div>
+        <div><label>Categoría *</label>
+          <select name="categoria" required></select></div>
+        <div><label>Prioridad *</label>
+          <select name="prioridad" required></select></div>
+        <div><label>Asignar a</label>
+          <select name="asignado"></select></div>
+        <div class="full"><label>Asunto *</label><input name="asunto" required maxlength="120"></div>
+        <div class="full"><label>Descripción *</label><textarea name="descripcion" required></textarea></div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:12px 0 0" id="slaHint"></p>
+      <div class="actions">
+        <button class="btn primary" type="submit">Crear ticket</button>
+        <button class="btn" type="reset">Limpiar</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- RESUMEN -->
+<section class="panel" id="p-resumen">
+  <div class="kpis" id="kpis"></div>
+  <div class="two">
+    <div class="card"><h2>Por estado</h2><div id="bEstado"></div></div>
+    <div class="card"><h2>Por prioridad (abiertos)</h2><div id="bPrior"></div></div>
+    <div class="card"><h2>Por categoría</h2><div id="bCat"></div></div>
+    <div class="card"><h2>Carga por responsable (abiertos)</h2><div id="bAsig"></div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h2>Tickets vencidos o por vencer</h2><div id="urgentes"></div></div>
+</section>
+
+<!-- SEGUIMIENTO -->
+<section class="panel" id="p-seguimiento">
+  <div class="card" id="listCard">
+    <div class="filters">
+      <input id="fq" placeholder="Buscar folio, solicitante, asunto…">
+      <select id="fEstado"></select>
+      <select id="fPrior"></select>
+      <select id="fCat"></select>
+      <select id="fAsig"></select>
+    </div>
+    <div id="lista"></div>
+  </div>
+  <div class="card" id="detalle" style="display:none"></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const ESTADOS=["Nuevo","En proceso","En espera","Resuelto","Cerrado"];
+const PRIORIDADES=["Baja","Media","Alta","Crítica"];
+const SLA_HORAS={"Crítica":4,"Alta":24,"Media":72,"Baja":120};
+const CATEGORIAS=["Falla técnica","Duda / consulta","Solicitud de cambio","Facturación","Acceso / cuentas","Otro"];
+const EQUIPO=["Sin asignar","Soporte N1","Soporte N2","Desarrollo","Administración"];
+const KEY="tickets_atencion_v1";
+const $=s=>document.querySelector(s);
+const abierto=t=>t.estado!=="Resuelto"&&t.estado!=="Cerrado";
+
+let tickets=[];
+try{tickets=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+let sel=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tickets))}catch(e){}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=iso=>new Date(iso).toLocaleString("es-MX",{dateStyle:"short",timeStyle:"short"});
+const venc=t=>new Date(new Date(t.creado).getTime()+SLA_HORAS[t.prioridad]*3600000);
+function slaTxt(t){
+  if(!abierto(t))return '<span class="sla-ok">—</span>';
+  const ms=venc(t)-Date.now(),h=Math.abs(ms)/3600000;
+  const d=h>=48?Math.round(h/24)+" d":Math.round(h)+" h";
+  return ms<0?`<span class="sla-bad">Vencido hace ${d}</span>`:`<span class="sla-ok">${d} restantes</span>`;
+}
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)};
+const opts=(arr,first)=>(first?`<option value="">${first}</option>`:"")+arr.map(a=>`<option>${a}</option>`).join("");
+
+// Navegación
+function go(p){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.p===p));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id==="p-"+p));
+  if(p==="resumen")renderResumen();
+  if(p==="seguimiento")renderLista();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.p));
+
+// Selects
+const f=$("#form");
+f.categoria.innerHTML=opts(CATEGORIAS);
+f.prioridad.innerHTML=opts(PRIORIDADES);f.prioridad.value="Media";
+f.asignado.innerHTML=opts(EQUIPO);
+$("#fEstado").innerHTML=opts(ESTADOS,"Todos los estados");
+$("#fPrior").innerHTML=opts(PRIORIDADES,"Todas las prioridades");
+$("#fCat").innerHTML=opts(CATEGORIAS,"Todas las categorías");
+$("#fAsig").innerHTML=opts(EQUIPO,"Todos los responsables");
+const hint=()=>$("#slaHint").textContent=`Tiempo objetivo de atención para prioridad ${f.prioridad.value}: ${SLA_HORAS[f.prioridad.value]} h.`;
+f.prioridad.onchange=hint;hint();
+
+// ALTA
+function folio(){
+  const n=tickets.reduce((m,t)=>Math.max(m,parseInt(t.folio.split("-")[1])||0),0)+1;
+  return "TK-"+String(n).padStart(4,"0");
+}
+f.onsubmit=e=>{
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(f));
+  const now=new Date().toISOString();
+  const t={folio:folio(),...d,estado:"Nuevo",creado:now,actualizado:now,
+    bitacora:[{tipo:"sys",fecha:now,texto:"Ticket creado"+(d.asignado!=="Sin asignar"?` y asignado a ${d.asignado}`:"")}]};
+  tickets.unshift(t);save();
+  f.reset();f.prioridad.value="Media";hint();
+  toast(`Ticket ${t.folio} creado`);
+  sel=t.folio;go("seguimiento");openDetail(t.folio);
+};
+
+// RESUMEN
+function bars(el,arr,count){
+  const rows=arr.map(k=>[k,count(k)]);const max=Math.max(1,...rows.map(r=>r[1]));
+  $(el).innerHTML=rows.map(([k,n])=>`<div class="bar-row"><span>${k}</span><div class="bar"><i style="width:${n/max*100}%"></i></div><b>${n}</b></div>`).join("");
+}
+function renderResumen(){
+  const ab=tickets.filter(abierto);
+  const vencidos=ab.filter(t=>venc(t)<Date.now());
+  const hoy=new Date().toDateString();
+  const resHoy=tickets.filter(t=>t.resueltoEn&&new Date(t.resueltoEn).toDateString()===hoy).length;
+  const res=tickets.filter(t=>t.resueltoEn);
+  const prom=res.length?res.reduce((s,t)=>s+(new Date(t.resueltoEn)-new Date(t.creado)),0)/res.length/3600000:null;
+  $("#kpis").innerHTML=[
+    ["Total",tickets.length,""],["Abiertos",ab.length,""],["Sin asignar",ab.filter(t=>t.asignado==="Sin asignar").length,""],
+    ["Vencidos (SLA)",vencidos.length,vencidos.length?"bad":"ok"],["Resueltos hoy",resHoy,"ok"],
+    ["Resolución prom.",prom===null?"—":(prom>=48?(prom/24).toFixed(1)+" d":prom.toFixed(1)+" h"),""]
+  ].map(([l,v,c])=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join("");
+  bars("#bEstado",ESTADOS,k=>tickets.filter(t=>t.estado===k).length);
+  bars("#bPrior",PRIORIDADES,k=>ab.filter(t=>t.prioridad===k).length);
+  bars("#bCat",CATEGORIAS,k=>tickets.filter(t=>t.categoria===k).length);
+  bars("#bAsig",EQUIPO,k=>ab.filter(t=>t.asignado===k).length);
+  const urg=ab.filter(t=>venc(t)-Date.now()<6*3600000).sort((a,b)=>venc(a)-venc(b)).slice(0,8);
+  $("#urgentes").innerHTML=urg.length?tabla(urg):'<div class="empty">Nada urgente 🎉</div>';
+  bindRows();
+}
+
+// SEGUIMIENTO
+function tabla(arr){
+  return `<table><thead><tr><th>Folio</th><th>Asunto</th><th>Solicitante</th><th>Prioridad</th><th>Estado</th><th>Responsable</th><th>SLA</th><th>Creado</th></tr></thead><tbody>`+
+  arr.map(t=>`<tr class="row" data-f="${t.folio}"><td><b>${t.folio}</b></td><td>${esc(t.asunto)}</td><td>${esc(t.cliente)}</td>
+  <td><span class="tag pr-${t.prioridad}">${t.prioridad}</span></td><td><span class="tag st-${t.estado}">${t.estado}</span></td>
+  <td>${esc(t.asignado)}</td><td>${slaTxt(t)}</td><td>${fmt(t.creado)}</td></tr>`).join("")+`</tbody></table>`;
+}
+function bindRows(){document.querySelectorAll("tr.row").forEach(r=>r.onclick=()=>{sel=r.dataset.f;go("seguimiento");openDetail(sel)})}
+function renderLista(){
+  $("#detalle").style.display="none";$("#listCard").style.display="block";
+  const q=$("#fq").value.toLowerCase(),e=$("#fEstado").value,p=$("#fPrior").value,c=$("#fCat").value,a=$("#fAsig").value;
+  const arr=tickets.filter(t=>(!e||t.estado===e)&&(!p||t.prioridad===p)&&(!c||t.categoria===c)&&(!a||t.asignado===a)&&
+    (!q||[t.folio,t.cliente,t.asunto,t.correo].join(" ").toLowerCase().includes(q)));
+  $("#lista").innerHTML=arr.length?tabla(arr):'<div class="empty">No hay tickets que coincidan.</div>';
+  bindRows();
+}
+["fq","fEstado","fPrior","fCat","fAsig"].forEach(i=>$("#"+i).oninput=renderLista);
+
+function openDetail(fo){
+  const t=tickets.find(x=>x.folio===fo);if(!t)return renderLista();
+  $("#listCard").style.display="none";const d=$("#detalle");d.style.display="block";
+  d.innerHTML=`
+  <button class="btn sm" id="back">← Volver a la lista</button>
+  <div class="detail-head" style="margin-top:14px">
+    <div><h2 style="margin:0">${t.folio} · ${esc(t.asunto)}</h2>
+      <div style="margin-top:6px"><span class="tag pr-${t.prioridad}">${t.prioridad}</span> <span class="tag st-${t.estado}">${t.estado}</span></div></div>
+    <button class="btn sm danger" id="del">Eliminar</button>
+  </div>
+  <div class="meta">
+    <div><small>Solicitante</small>${esc(t.cliente)}</div>
+    <div><small>Correo</small>${esc(t.correo)}</div>
+    <div><small>Teléfono</small>${esc(t.telefono||"—")}</div>
+    <div><small>Categoría</small>${esc(t.categoria)}</div>
+    <div><small>Creado</small>${fmt(t.creado)}</div>
+    <div><small>Vence (SLA)</small>${fmt(venc(t))} · ${slaTxt(t)}</div>
+  </div>
+  <div class="desc">${esc(t.descripcion)}</div>
+  <h2 style="margin-top:22px">Gestión</h2>
+  <div class="grid">
+    <div><label>Estado</label><select id="dEstado">${opts(ESTADOS)}</select></div>
+    <div><label>Prioridad</label><select id="dPrior">${opts(PRIORIDADES)}</select></div>
+    <div><label>Responsable</label><select id="dAsig">${opts(EQUIPO)}</select></div>
+  </div>
+  <div style="margin-top:14px"><label>Agregar comentario / acción realizada</label><textarea id="dNota" style="min-height:70px"></textarea></div>
+  <div class="actions"><button class="btn primary" id="dSave">Guardar cambios</button></div>
+  <h2 style="margin-top:24px">Bitácora de seguimiento</h2>
+  <div class="log">${[...t.bitacora].reverse().map(b=>`<div><small>${fmt(b.fecha)} · ${b.tipo==="sys"?"Sistema":"Comentario"}</small><span class="${b.tipo==="sys"?"sys":""}">${esc(b.texto)}</span></div>`).join("")}</div>`;
+  $("#dEstado").value=t.estado;$("#dPrior").value=t.prioridad;$("#dAsig").value=t.asignado;
+  $("#back").onclick=renderLista;
+  $("#del").onclick=()=>{if(confirm(`¿Eliminar ${t.folio}? No se puede deshacer.`)){tickets=tickets.filter(x=>x!==t);save();toast("Ticket eliminado");renderLista()}};
+  $("#dSave").onclick=()=>{
+    const now=new Date().toISOString(),cambios=[];
+    const ne=$("#dEstado").value,np=$("#dPrior").value,na=$("#dAsig").value,nota=$("#dNota").value.trim();
+    if(ne!==t.estado){cambios.push(`Estado: ${t.estado} → ${ne}`);
+      if(ne==="Resuelto"||ne==="Cerrado"){t.resueltoEn=t.resueltoEn||now}else{delete t.resueltoEn}}
+    if(np!==t.prioridad)cambios.push(`Prioridad: ${t.prioridad} → ${np}`);
+    if(na!==t.asignado)cambios.push(`Responsable: ${t.asignado} → ${na}`);
+    if(!cambios.length&&!nota)return toast("No hay cambios que guardar");
+    if(cambios.length)t.bitacora.push({tipo:"sys",fecha:now,texto:cambios.join(" · ")});
+    if(nota)t.bitacora.push({tipo:"nota",fecha:now,texto:nota});
+    t.estado=ne;t.prioridad=np;t.asignado=na;t.actualizado=now;
+    save();toast("Cambios guardados");openDetail(t.folio);
+  };
+}
+
+// Exportar / importar
+function descargar(nombre,txt,tipo){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nombre;a.click()}
+$("#expJson").onclick=()=>descargar(`tickets-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(tickets,null,2),"application/json");
+$("#expCsv").onclick=()=>{
+  const cols=["folio","cliente","correo","telefono","categoria","prioridad","estado","asignado","asunto","descripcion","creado","resueltoEn"];
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  descargar("tickets.csv","﻿"+[cols.join(","),...tickets.map(t=>cols.map(c=>q(t[c])).join(","))].join("\r\n"),"text/csv");
+};
+$("#impJson").onclick=()=>$("#impFile").click();
+$("#impFile").onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  file.text().then(txt=>{
+    const d=JSON.parse(txt);if(!Array.isArray(d))throw 0;
+    if(confirm(`Se reemplazarán los tickets actuales por ${d.length} del respaldo. ¿Continuar?`)){tickets=d;save();toast("Respaldo restaurado");renderLista()}
+  }).catch(()=>toast("Archivo inválido"));e.target.value="";
+};
+</script>
+</body>
+</html>
