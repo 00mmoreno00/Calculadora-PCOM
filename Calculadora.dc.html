@@ -78,6 +78,7 @@ class Component extends DCLogic {
     advisorPhone: "", // solo en memoria (no está en DRAFT_FIELDS): teléfono tecleado por asesores sin número en el catálogo
     clientName: "",
     clientPhone: "",
+    clientEmail: "",
     clientStatus: "Prospecto",
     stateName: "",
     zone: "",
@@ -119,7 +120,7 @@ class Component extends DCLogic {
 
   PWD = "12345";
   PRODUCT_IDS = ["oportunidades", "destacados", "prime", "elite"];
-  DRAFT_FIELDS = ["advisorId", "clientName", "clientPhone", "clientStatus", "stateName", "zone", "mode", "proposalDate", "proposalValidUntil", "folio", "proposalNotes", "products"];
+  DRAFT_FIELDS = ["advisorId", "clientName", "clientPhone", "clientEmail", "clientStatus", "stateName", "zone", "mode", "proposalDate", "proposalValidUntil", "folio", "proposalNotes", "products"];
 
   // Catálogo de asesores: viven en config.js (window.PC.config.advisors).
   getAdvisors() {
@@ -358,7 +359,7 @@ class Component extends DCLogic {
     const advs = this.getAdvisorsWithContactCenter();
     this.setState({
       advisorId: advs[0] ? advs[0].id : "", advisorPhone: "",
-      clientName: "", clientPhone: "", clientStatus: "Prospecto",
+      clientName: "", clientPhone: "", clientEmail: "", clientStatus: "Prospecto",
       stateName: "", zone: "",
       mode: "individual", advisorSearch: "", proposalNotes: "",
       proposalDate: U.toISO(today),
@@ -375,7 +376,7 @@ class Component extends DCLogic {
     const modeTitle = { individual: "Propuesta comercial", paquete: "Propuesta de paquete", vs: "Comparativo de productos" }[s.mode] || "Propuesta";
     const L = [];
     L.push(C.company.name + " — " + modeTitle);
-    L.push("Cliente: " + (s.clientName || "—") + "  ·  Estado: " + (s.stateName || "—"));
+    L.push("Cliente: " + (s.clientName || "—") + (s.clientEmail ? "  ·  Correo: " + s.clientEmail : "") + "  ·  Estado: " + (s.stateName || "—"));
     L.push("Asesor: " + (adv ? adv.name : "—") + "  ·  Folio: " + s.folio);
     L.push("Vigencia: " + U.formatLong(U.fromISO(s.proposalValidUntil)));
     L.push("");
@@ -715,7 +716,8 @@ class Component extends DCLogic {
       this.section("Sección 02", "Datos del cliente",
         h("div", null,
           this.field("Cliente o empresa", h("input", { style: this.st.input, value: s.clientName, placeholder: "Nombre del cliente o empresa", onChange: e => this.set("clientName", e.target.value) })),
-          this.field("Número celular", h("input", { type: "tel", style: this.st.input, value: s.clientPhone, placeholder: "Ej. 5512345678", onChange: e => this.set("clientPhone", e.target.value) })))),
+          this.field("Número celular", h("input", { type: "tel", style: this.st.input, value: s.clientPhone, placeholder: "Ej. 5512345678", onChange: e => this.set("clientPhone", e.target.value) })),
+          this.field("Correo", h("input", { type: "email", style: this.st.input, value: s.clientEmail, placeholder: "Ej. cliente@correo.com", onChange: e => this.set("clientEmail", e.target.value) })))),
 
       // 3. Estado y zona
       this.section("Sección 03", "Estado y zona de pricing",
@@ -1064,6 +1066,7 @@ class Component extends DCLogic {
           h("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px", marginBottom: "12px" } },
             this.metaCell("Cliente", s.clientName || "—"),
             this.metaCell("Celular", s.clientPhone || "—"),
+            this.metaCell("Correo", s.clientEmail || "—"),
             this.metaCell("Estado", s.stateName || "—"),
             this.metaCell("Zona de pricing", zoneLabel),
             this.metaCell("Asesor", adv ? adv.name : "—")),
