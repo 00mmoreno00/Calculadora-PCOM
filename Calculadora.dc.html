@@ -1508,7 +1508,7 @@ class Component extends DCLogic {
       },
         this.wnDeco("botBg", "100%", { top: 0, left: 0, height: "100%", par: "xMidYMid slice", key: "bg" }),
         this.badgeTag(meta, s, { key: "name", position: "relative", alignSelf: "flex-start", marginBottom: px(6) }),
-        h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(8), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
+        meta.badge ? null : h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(8), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
         h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.4 Nunito" } }, meta.tagline));
     }
     // ds + invierno: luces navideñas arriba, regalo junto al título, copos y
@@ -1527,7 +1527,7 @@ class Component extends DCLogic {
       },
         w("pinesH", 90, { bottom: 0, right: 0, opacity: .23, key: "ph" }),
         this.badgeTag(meta, s, { key: "name", position: "relative", alignSelf: "flex-start", marginBottom: px(6) }),
-        h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(8), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
+        meta.badge ? null : h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(8), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
         h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.4 Nunito" } }, meta.tagline),
         w("wave", "100%", { bottom: "-1px", left: 0, height: px(10), par: "none", key: "wv" }),
         w("hang", "100%", { left: 0, bottom: px(-45), height: px(49), par: "xMidYMin meet", zIndex: 3, key: "hg" }),
@@ -1552,7 +1552,7 @@ class Component extends DCLogic {
         dd("percent", { top: px(10), left: px(185), key: "p" }),
         dd("spark", { top: px(59), right: px(7), key: "s2" }),
         this.badgeTag(meta, s, { key: "name", position: "absolute", top: px(11), right: px(14) }),
-        h("div", { key: "title", style: { position: "relative", margin: px(4) + " 0 " + px(15) + " " + px(43), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
+        meta.badge ? null : h("div", { key: "title", style: { position: "relative", margin: px(4) + " 0 " + px(15) + " " + px(43), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
         h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.5 Nunito" } }, meta.tagline));
     }
     // hw (Halloween, Promo 7 meses): telaraña + araña en lugar del ícono,
@@ -1592,7 +1592,7 @@ class Component extends DCLogic {
       }
     },
       this.badgeTag(meta, s, { alignSelf: "flex-start", marginBottom: px(6) }),
-      h("div", { style: { display: "flex", gap: px(11), alignItems: "center" } },
+      meta.badge ? null : h("div", { style: { display: "flex", gap: px(11), alignItems: "center" } },
         h("div", { style: { width: px(34), height: px(34), borderRadius: px(9), background: "rgba(255,255,255,.2)", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" } }, this.svgIcon(meta.icon, "#fff", Math.round(19 * s))),
         h("div", { style: { font: "800 " + px(16) + " Nunito", letterSpacing: "-.01em" } }, r.productName)),
       h("div", { style: { font: "500 " + px(11.5) + "/1.35 Nunito", color: "rgba(255,255,255,.88)", marginTop: px(6), width: "100%" } }, meta.tagline));
