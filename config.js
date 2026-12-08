@@ -115,10 +115,10 @@ window.PC.config = (function () {
       ]
     },
     productMeta: {
-      elite:         { name: "Elite",                    theme: "green", icon: "star",    badge: "", valueLabel: "Cobertura", tagline: "Publicaciones con etiqueta Exclusivo · Primeros resultados de búsqueda" },
-      oportunidades: { name: "Oportunidades Ilimitadas", theme: "green", icon: "bolt",    badge: "", valueLabel: "Cobertura", tagline: "No pierdas de vista a quienes están buscando." },
-      destacados:    { name: "Destacados",               theme: "gold",  icon: "arrowup", badge: "Complemento", valueLabel: "Cobertura", tagline: "Posiciona tus mejores propiedades al tope de los resultados" },
-      prime:         { name: "Prime",                    theme: "blue",  icon: "diamond", badge: "Complemento", valueLabel: "Cobertura", tagline: "Posiciona tus mejores propiedades al tope de los resultados" }
+      elite:         { name: "Elite",                    theme: "green", icon: "star",    badge: "", valueLabel: "Cobertura", tagline: "" },
+      oportunidades: { name: "Oportunidades Ilimitadas", theme: "green", icon: "bolt",    badge: "", valueLabel: "Cobertura", tagline: "Da seguimiento a todas las oportunidades que generan tus propiedades." },
+      destacados:    { name: "Destacados",               theme: "gold",  icon: "arrowup", badge: "Complemento", valueLabel: "Cobertura", tagline: "Más visibilidad en los resultados de búsqueda y más posibilidades de contacto" },
+      prime:         { name: "Prime",                    theme: "blue",  icon: "diamond", badge: "Complemento", valueLabel: "Cobertura", tagline: "El nivel más alto de exposición en posiciones preferentes en el portal" }
     },
     // Overrides de producto guardados desde el panel de administración
     // (nombre, tema, ícono, beneficios, tope de descuento, precio base,
