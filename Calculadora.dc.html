@@ -1067,9 +1067,7 @@ class Component extends DCLogic {
             this.metaCell("Cliente", s.clientName || "—"),
             this.metaCell("Celular", s.clientPhone || "—"),
             this.metaCell("Correo", s.clientEmail || "—"),
-            this.metaCell("Estado", s.stateName || "—"),
-            this.metaCell("Zona de pricing", zoneLabel),
-            this.metaCell("Asesor", adv ? adv.name : "—")),
+            this.metaCell("Estado", s.stateName || "—")),
           h("p", { style: { font: "500 13px/1.5 Nunito", color: "#2A2A2E", margin: "0 0 4px" } }, C.introMessage),
           h("div", { style: { font: "800 20px Nunito", color: "#111", margin: "10px 0 2px", letterSpacing: "-.02em" } }, modeTitle)),
 
