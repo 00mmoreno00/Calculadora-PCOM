@@ -92,8 +92,7 @@ window.PC.config = (function () {
     benefits: {
       elite: [
     'Etiqueta distintiva **"Exclusivo"**',
-    'Posiciónate sobre los anuncios simples',
-    'Leads por **WhatsApp incluidos**'
+    'Posiciónate sobre los anuncios **gratuitos**'
   ],
   oportunidades: [
     'Aparece **por encima** de los anuncios gratuitos',
