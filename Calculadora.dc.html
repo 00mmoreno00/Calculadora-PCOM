@@ -169,7 +169,8 @@ class Component extends DCLogic {
   themes = {
     green: { main: "#16763F", accent: "#1E9D5B", soft: "#E4F5EC", border: "#C3E7D2", chip: "#1E9D5B" },
     gold:  { main: "#8A6410", accent: "#C58A1A", soft: "#FAF2DC", border: "#EAD8A6", chip: "#C58A1A" },
-    blue:  { main: "#1B4F9E", accent: "#2A6FDB", soft: "#E7F0FC", border: "#C4DAF6", chip: "#2A6FDB" }
+    blue:  { main: "#1B4F9E", accent: "#2A6FDB", soft: "#E7F0FC", border: "#C4DAF6", chip: "#2A6FDB" },
+    olive: { main: "#588100", accent: "#6F9E0A", soft: "#EFF5DE", border: "#D6E5AC", chip: "#6F9E0A" }
   };
 
   // ===================== CICLO DE VIDA =====================
@@ -1283,7 +1284,7 @@ class Component extends DCLogic {
 
         // Color / ícono (solo productos personalizados, para su identidad visual)
         pc.custom ? h("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "18px" } },
-          h("div", null, h("label", { style: lbl }, "Color"), h("select", { style: inp, value: pc.theme, onChange: e => patch(id, "theme", e.target.value) }, [["green", "Verde"], ["gold", "Dorado"], ["blue", "Azul"]].map(o => h("option", { key: o[0], value: o[0] }, o[1])))),
+          h("div", null, h("label", { style: lbl }, "Color"), h("select", { style: inp, value: pc.theme, onChange: e => patch(id, "theme", e.target.value) }, [["green", "Verde"], ["gold", "Dorado"], ["blue", "Azul"], ["olive", "Verde oliva"]].map(o => h("option", { key: o[0], value: o[0] }, o[1])))),
           h("div", null, h("label", { style: lbl }, "Ícono"), h("select", { style: inp, value: pc.icon, onChange: e => patch(id, "icon", e.target.value) }, [["star", "Estrella"], ["bolt", "Rayo"], ["arrowup", "Flecha"], ["diamond", "Diamante"]].map(o => h("option", { key: o[0], value: o[0] }, o[1]))))) : null,
 
         // CARACTERÍSTICAS GENERALES

@@ -115,7 +115,7 @@ window.PC.config = (function () {
     },
     productMeta: {
       elite:         { name: "Elite",                    theme: "green", icon: "star",    badge: "Exclusivo", valueLabel: "Cobertura", tagline: "" },
-      oportunidades: { name: "Oportunidades Ilimitadas", theme: "green", icon: "bolt",    badge: "", valueLabel: "Cobertura", tagline: "Da seguimiento a todas las oportunidades que generan tus propiedades." },
+      oportunidades: { name: "Oportunidades Ilimitadas", theme: "olive", icon: "bolt",    badge: "", valueLabel: "Cobertura", tagline: "Da seguimiento a todas las oportunidades que generan tus propiedades." },
       destacados:    { name: "Destacados",               theme: "gold",  icon: "arrowup", badge: "Destacado", valueLabel: "Cobertura", tagline: "Más visibilidad en los resultados de búsqueda y más posibilidades de contacto" },
       prime:         { name: "Prime",                    theme: "blue",  icon: "diamond", badge: "Prime", valueLabel: "Cobertura", tagline: "El nivel más alto de exposición en posiciones preferentes en el portal" }
     },
