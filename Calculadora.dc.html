@@ -1465,6 +1465,24 @@ class Component extends DCLogic {
     return 0.74; // 4 productos
   }
   px(n, scale) { return Math.round(n * scale) + "px"; }
+  // Etiqueta del producto (réplica de las insignias del portal): DESTACADO
+  // (amarillo), EXCLUSIVO (verde, Elite) y PRIME (azul). Cualquier otro texto
+  // usa el contorno blanco genérico. `st` define la posición dentro del encabezado.
+  badgeTag(meta, s, st) {
+    if (!meta.badge) return null;
+    const h = React.createElement, px = (n) => this.px(n, s);
+    const key = String(meta.badge).trim().toLowerCase();
+    const SOLID = {
+      destacado: { background: "#F8D56B", color: "#4A3800" },
+      destacados: { background: "#F8D56B", color: "#4A3800" },
+      exclusivo: { background: "#0B7D4F", color: "#fff" },
+      prime: { background: "#1F63F5", color: "#fff" }
+    };
+    const look = SOLID[key]
+      ? Object.assign({ borderRadius: px(4), padding: px(4) + " " + px(10) }, SOLID[key])
+      : { border: "1.5px solid rgba(255,255,255,.6)", borderRadius: "999px", padding: px(3) + " " + px(9) };
+    return h("div", { key: st && st.key, style: Object.assign({ font: "800 " + px(10) + " Nunito", letterSpacing: ".05em", textTransform: "uppercase", whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", boxSizing: "border-box" }, look, st) }, meta.badge);
+  }
   // Encabezado de tarjeta: la etiqueta va en su propia fila, alineada a la
   // derecha (esquina superior), para que NUNCA compita por ancho con el
   // título ni lo obligue a truncarse — sin importar qué tan angosta sea la
@@ -1489,7 +1507,7 @@ class Component extends DCLogic {
         }
       },
         this.wnDeco("botBg", "100%", { top: 0, left: 0, height: "100%", par: "xMidYMid slice", key: "bg" }),
-        meta.badge && h("div", { key: "name", style: { position: "relative", alignSelf: "flex-end", marginBottom: px(6), border: "1px solid rgba(255,255,255,.5)", borderRadius: "999px", padding: px(3) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".04em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge),
+        this.badgeTag(meta, s, { key: "name", position: "relative", alignSelf: "flex-start", marginBottom: px(6) }),
         h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(8), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
         h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.4 Nunito" } }, meta.tagline));
     }
@@ -1508,7 +1526,7 @@ class Component extends DCLogic {
         }
       },
         w("pinesH", 90, { bottom: 0, right: 0, opacity: .23, key: "ph" }),
-        meta.badge && h("div", { key: "name", style: { position: "relative", alignSelf: "flex-end", marginBottom: px(6), border: "1px solid rgba(255,255,255,.5)", borderRadius: "999px", padding: px(3) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".04em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge),
+        this.badgeTag(meta, s, { key: "name", position: "relative", alignSelf: "flex-start", marginBottom: px(6) }),
         h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(8), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
         h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.4 Nunito" } }, meta.tagline),
         w("wave", "100%", { bottom: "-1px", left: 0, height: px(10), par: "none", key: "wv" }),
@@ -1533,7 +1551,7 @@ class Component extends DCLogic {
         dd("spark", { top: px(10), left: px(90), key: "s1" }),
         dd("percent", { top: px(10), left: px(185), key: "p" }),
         dd("spark", { top: px(59), right: px(7), key: "s2" }),
-        meta.badge && h("div", { key: "name", style: { position: "absolute", top: px(11), right: px(14), border: "1.5px solid rgba(255,255,255,.6)", borderRadius: "999px", padding: px(2) + " " + px(8), font: "700 " + px(9) + " Nunito", letterSpacing: ".06em", textTransform: "uppercase", whiteSpace: "nowrap" } }, meta.badge),
+        this.badgeTag(meta, s, { key: "name", position: "absolute", top: px(11), right: px(14) }),
         h("div", { key: "title", style: { position: "relative", margin: px(4) + " 0 " + px(15) + " " + px(43), font: "800 " + px(18) + "/1.2 Nunito", letterSpacing: "-.4px" } }, r.productName),
         h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.5 Nunito" } }, meta.tagline));
     }
@@ -1573,8 +1591,7 @@ class Component extends DCLogic {
         background: "linear-gradient(135deg," + t.main + "," + t.accent + ")", color: "#fff"
       }
     },
-      meta.badge ? h("div", { style: { display: "flex", justifyContent: "flex-end", marginBottom: px(6) } },
-        h("div", { style: { border: "1.5px solid rgba(255,255,255,.6)", borderRadius: "999px", padding: px(3) + " " + px(9), font: "700 " + px(9) + " Nunito", letterSpacing: ".06em", textTransform: "uppercase", whiteSpace: "nowrap", maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" } }, meta.badge)) : null,
+      this.badgeTag(meta, s, { alignSelf: "flex-start", marginBottom: px(6) }),
       h("div", { style: { display: "flex", gap: px(11), alignItems: "center" } },
         h("div", { style: { width: px(34), height: px(34), borderRadius: px(9), background: "rgba(255,255,255,.2)", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" } }, this.svgIcon(meta.icon, "#fff", Math.round(19 * s))),
         h("div", { style: { font: "800 " + px(16) + " Nunito", letterSpacing: "-.01em" } }, r.productName)),
