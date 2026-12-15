@@ -94,6 +94,10 @@ class Component extends DCLogic {
     // Productos
     products: [],
 
+    // Desbloqueo de leads (modo "desbloqueo")
+    unlockLeads: "",
+    unlockPrevValidUntil: "", // "Válida hasta" previo, para restaurarlo al salir del modo
+
     // Admin editor
     promoDraft: null,
     importText: "",
@@ -330,7 +334,7 @@ class Component extends DCLogic {
       asesor: !!s.advisorId,
       cliente: !!(s.clientName && s.clientName.trim()),
       zona: !!s.zone && !!s.stateName,
-      productos: s.mode === "individual" ? cc >= 1 : cc >= 2,
+      productos: s.mode === "desbloqueo" ? !!d.unlock : s.mode === "individual" ? cc >= 1 : cc >= 2,
       vigencia: !!s.proposalValidUntil && !!s.proposalDate,
       listo: !!v.canExport
     };
@@ -341,7 +345,7 @@ class Component extends DCLogic {
     if (m.indexOf("asesor") >= 0) return "sec-01";
     if (m.indexOf("cliente") >= 0) return "sec-02";
     if (m.indexOf("zona") >= 0 || m.indexOf("estado") >= 0) return "sec-03";
-    if (m.indexOf("producto") >= 0 || m.indexOf("paquete") >= 0 || m.indexOf("comparativo") >= 0 || m.indexOf("cantidad") >= 0 || m.indexOf("inventario") >= 0 || m.indexOf("periodo") >= 0) return "sec-05";
+    if (m.indexOf("leads") >= 0 || m.indexOf("producto") >= 0 || m.indexOf("paquete") >= 0 || m.indexOf("comparativo") >= 0 || m.indexOf("cantidad") >= 0 || m.indexOf("inventario") >= 0 || m.indexOf("periodo") >= 0) return "sec-05";
     if (m.indexOf("vigencia") >= 0 || m.indexOf("fecha") >= 0) return "sec-06";
     return null;
   }
@@ -366,6 +370,7 @@ class Component extends DCLogic {
       proposalValidUntil: U.toISO(U.addBusinessDays(today, C.proposalValidityBusinessDays)),
       folio: this.makeFolio(today),
       products: [this.makeProduct()],
+      unlockLeads: "", unlockPrevValidUntil: "",
       exportError: "", showBreakdown: false
     });
     this.flash("Formulario limpio");
@@ -373,7 +378,7 @@ class Component extends DCLogic {
   copySummary(data) {
     const U = window.PC.utils, C = window.PC.config, s = this.state;
     const adv = this.getAdvisorsWithContactCenter().find(a => a.id === s.advisorId);
-    const modeTitle = { individual: "Propuesta comercial", paquete: "Propuesta de paquete", vs: "Comparativo de productos" }[s.mode] || "Propuesta";
+    const modeTitle = { individual: "Propuesta comercial", paquete: "Propuesta de paquete", vs: "Comparativo de productos", desbloqueo: "Desbloqueo de leads" }[s.mode] || "Propuesta";
     const L = [];
     L.push(C.company.name + " — " + modeTitle);
     L.push("Cliente: " + (s.clientName || "—") + (s.clientEmail ? "  ·  Correo: " + s.clientEmail : "") + "  ·  Estado: " + (s.stateName || "—"));
@@ -388,6 +393,7 @@ class Component extends DCLogic {
     });
     L.push("");
     if (s.mode === "paquete" && data.pkg) L.push("TOTAL paquete con IVA: " + U.money(data.pkg.calc.totalIVA));
+    else if (s.mode === "desbloqueo" && data.unlock) L.push("Leads a desbloquear: " + data.unlock.leads.toLocaleString("es-MX"), "Precio sin IVA: " + U.money(data.unlock.subtotal), "TOTAL con IVA: " + U.money(data.unlock.total));
     else if (s.mode === "individual") L.push("TOTAL con IVA: " + U.money(data.items[0].result.finalPriceIVA));
     const txt = L.join("\n");
     try {
@@ -413,7 +419,21 @@ class Component extends DCLogic {
         products = [products[0] || this.makeProduct("oportunidades"), this.makeProduct("destacados")];
       }
     }
-    this.setState({ mode, products, exportError: "" });
+    const patch = { mode, products, exportError: "" };
+    // Desbloqueo: "Válida hasta" no pasa del fin de la promo; al salir se restaura.
+    const prev = this.state.mode, until = this.state.proposalValidUntil, fin = window.PC.config.leadUnlock.endsAt;
+    if (mode === "desbloqueo" && prev !== mode) {
+      patch.unlockPrevValidUntil = until;
+      if (!until || until > fin) patch.proposalValidUntil = fin;
+    } else if (prev === "desbloqueo" && mode !== prev) {
+      patch.proposalValidUntil = this.state.unlockPrevValidUntil;
+    }
+    this.setState(patch);
+  }
+  // ¿Se ofrece el Desbloqueo? Dentro de su vigencia (config.js › leadUnlock) o con ?admin=true.
+  unlockVigente() {
+    const LU = window.PC.config.leadUnlock, hoy = window.PC.utils.toISO(window.PC.utils.todayLocal());
+    return this.state.admin || (hoy >= LU.startsAt && hoy <= LU.endsAt);
   }
 
   updateProduct(idx, patch) {
@@ -446,7 +466,11 @@ class Component extends DCLogic {
     const s = this.state;
     const productIds = s.products.map(p => p.productId);
 
-    const items = s.products.map(p => {
+    // Desbloqueo no lleva productos: se cotiza aparte (cotizador.js).
+    const isUnlock = s.mode === "desbloqueo";
+    const unlock = isUnlock ? window.PC.Cotizador.calcularDesbloqueo(s.unlockLeads, s.zone) : null;
+
+    const items = (isUnlock ? [] : s.products).map(p => {
       const pc = this.pcfg(p.productId);
       // Cotización de un producto: módulo compartido con Autogestión (cotizador.js).
       const { cfg, result, promoEval } = window.PC.Cotizador.calcularProducto(p, {
@@ -477,8 +501,8 @@ class Component extends DCLogic {
 
     const validation = V.validateProposal(s, items.map(i => i.validation));
     this._lastValidation = validation;
-    this._secStatus = this.secStatus({ items, validation });
-    return { items, pkg, validation };
+    this._secStatus = this.secStatus({ items, validation, unlock });
+    return { items, pkg, validation, unlock };
   }
 
   // ===================== EXPORTAR PDF =====================
@@ -677,7 +701,7 @@ class Component extends DCLogic {
     const modeBtn = (id, label) => h("button", {
       onClick: () => this.onMode(id),
       style: {
-        flex: 1, padding: "9px 6px", border: "1px solid " + (s.mode === id ? "#1b8f51" : "#D0D0D8"),
+        flex: this.unlockVigente() ? "1 1 auto" : 1, whiteSpace: "nowrap", padding: "9px 6px", border: "1px solid " + (s.mode === id ? "#1b8f51" : "#D0D0D8"),
         background: s.mode === id ? "#1b8f51" : "#fff", color: s.mode === id ? "#fff" : "#2A2A2E",
         fontWeight: 700, fontSize: "12.5px", borderRadius: "8px"
       }
@@ -727,23 +751,44 @@ class Component extends DCLogic {
 
       // 4. Tipo de propuesta
       this.section("Sección 04", "Tipo de propuesta",
-        h("div", { style: { display: "flex", gap: "8px" } }, modeBtn("individual", "Individual"), modeBtn("paquete", "Paquete"), modeBtn("vs", "Comparativo VS"))),
+        h("div", { style: { display: "flex", gap: "8px" } }, modeBtn("individual", "Individual"), modeBtn("paquete", "Paquete"), modeBtn("vs", "Comparativo VS"), this.unlockVigente() ? modeBtn("desbloqueo", "Desbloqueo") : null)),
 
       // 5. Productos
-      this.renderProductsConfig(data),
+      s.mode === "desbloqueo" ? this.renderUnlockConfig(data) : this.renderProductsConfig(data),
 
       // 6. Vigencia propuesta
       this.section("Sección 06", "Vigencia de la propuesta",
         h("div", null,
           h("div", { style: { display: "flex", gap: "10px" } },
             h("div", { style: { flex: 1 } }, this.field("Fecha de generación", h("input", { type: "date", style: this.st.input, value: s.proposalDate, onChange: e => this.set("proposalDate", e.target.value) }))),
-            h("div", { style: { flex: 1 } }, this.field("Válida hasta", h("input", { type: "date", style: this.st.input, value: s.proposalValidUntil, onChange: e => this.set("proposalValidUntil", e.target.value) })))),
-          h("div", { style: { font: "500 11.5px/1.4 Nunito", color: "#6B6B73" } }, "Por default: " + C.proposalValidityBusinessDays + " días hábiles después de la generación."),
+            h("div", { style: { flex: 1 } }, this.field("Válida hasta", h("input", { type: "date", max: s.mode === "desbloqueo" ? C.leadUnlock.endsAt : undefined, style: this.st.input, value: s.proposalValidUntil, onChange: e => this.set("proposalValidUntil", e.target.value) })))),
+          h("div", { style: { font: "500 11.5px/1.4 Nunito", color: "#6B6B73" } }, s.mode === "desbloqueo" ? "La promo de Desbloqueo termina el " + window.PC.utils.formatLong(window.PC.utils.fromISO(C.leadUnlock.endsAt)) + "." : "Por default: " + C.proposalValidityBusinessDays + " días hábiles después de la generación."),
           this.field("Condiciones / notas (opcional)", h("textarea", { style: Object.assign({}, this.st.input, { minHeight: "72px", resize: "vertical", lineHeight: 1.4, marginTop: "12px" }), value: s.proposalNotes, placeholder: "Condiciones especiales, acuerdos o notas que aparecerán en la propuesta…", onChange: e => this.set("proposalNotes", e.target.value) })))),
 
       // 7. Validación + exportar
       this.renderExport(data)
     );
+  }
+
+  // Sección 05 en modo Desbloqueo. El precio por lead y el rango son de uso
+  // interno: solo se ven aquí, nunca en la propuesta.
+  renderUnlockConfig(data) {
+    const h = React.createElement, U = window.PC.utils, s = this.state, u = data.unlock;
+    const fmt = (n) => n.toLocaleString("es-MX");
+    const row = (label, value, strong) => h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px", marginBottom: "4px" } },
+      h("span", { style: { font: (strong ? "800 12px" : "600 11.5px") + " Nunito", color: strong ? "#146b3d" : "#4A4A52" } }, label),
+      h("span", { style: { font: (strong ? "800 17px" : "700 12.5px") + " Nunito", color: strong ? "#1b8f51" : "#111" } }, value));
+    return this.section("Sección 05", "Configuración del desbloqueo",
+      h("div", null,
+        this.field("Cantidad de leads a desbloquear", h("input", { type: "text", inputMode: "numeric", style: this.st.input, value: s.unlockLeads, placeholder: "Ej. 120", onChange: e => this.set("unlockLeads", e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 7)) })),
+        u ? h("div", { style: { padding: "13px 14px", borderRadius: "10px", border: "1px solid #C3E7D2", background: "#F3FBF6" } },
+          row("Precio por lead sin IVA (uso interno)", U.money(u.unitPrice)),
+          row("Rango aplicado (uso interno)", u.max == null ? fmt(u.min) + " o más" : fmt(u.min) + " a " + fmt(u.max)),
+          h("div", { style: { height: "1px", background: "#C3E7D2", margin: "6px 0" } }),
+          row("Precio sin IVA", U.money(u.subtotal)),
+          row("IVA (" + Math.round(window.PC.config.iva * 100) + "%)", U.money(u.iva)),
+          row("Precio final con IVA", U.money(u.total), true))
+          : h("div", { style: { font: "500 11.5px/1.4 Nunito", color: "#6B6B73" } }, s.zone ? "Captura la cantidad de leads para calcular el precio." : "Selecciona el estado (Sección 03) y la cantidad de leads para calcular el precio.")));
   }
 
   renderProductsConfig(data) {
@@ -1008,9 +1053,9 @@ class Component extends DCLogic {
           style: { width: "100%", padding: "13px", borderRadius: "10px", border: "none", background: (v.canExport && !this.state.exporting) ? "#1b8f51" : "#C9C9D2", color: "#fff", font: "800 14px Nunito", boxShadow: v.canExport ? "0 6px 18px -8px rgba(27,143,81,.6)" : "none" }
         }, this.state.exporting ? "Generando PDF…" : "Descargar propuesta en PDF"),
 
-        h("button", { onClick: () => this.setState({ showBreakdown: !this.state.showBreakdown }), style: { width: "100%", marginTop: "8px", padding: "9px", borderRadius: "8px", border: "1px solid #D0D0D8", background: "#fff", color: "#6B6B73", fontWeight: 600, fontSize: "12px" } }, this.state.showBreakdown ? "Ocultar desglose del cálculo" : "Ver desglose del cálculo"),
+        s.mode === "desbloqueo" ? null : h("button", { onClick: () => this.setState({ showBreakdown: !this.state.showBreakdown }), style: { width: "100%", marginTop: "8px", padding: "9px", borderRadius: "8px", border: "1px solid #D0D0D8", background: "#fff", color: "#6B6B73", fontWeight: 600, fontSize: "12px" } }, this.state.showBreakdown ? "Ocultar desglose del cálculo" : "Ver desglose del cálculo"),
 
-        this.state.showBreakdown ? h("div", { style: { marginTop: "10px", padding: "14px", borderRadius: "10px", background: "#fff", border: "1px solid #E6E6EB", maxHeight: "280px", overflow: "auto" } },
+        this.state.showBreakdown && s.mode !== "desbloqueo" ? h("div", { style: { marginTop: "10px", padding: "14px", borderRadius: "10px", background: "#fff", border: "1px solid #E6E6EB", maxHeight: "280px", overflow: "auto" } },
           data.items.map((it, i) => h("div", { key: i, style: { marginBottom: i < data.items.length - 1 ? "16px" : 0 } },
             h("div", { style: { font: "800 12px Nunito", color: "#16763F", marginBottom: "7px" } }, "Producto " + (i + 1) + " — " + it.result.productName),
             it.result.calculationBreakdown.map((b, j) => h("div", { key: j, style: { font: "500 11.5px/1.65 Nunito", color: "#4A4A52", paddingLeft: "10px", borderLeft: "2px solid #E4F5EC", marginBottom: "3px" } }, b))))
@@ -1023,17 +1068,20 @@ class Component extends DCLogic {
     const adv = this.getAdvisorsWithContactCenter().find(a => a.id === s.advisorId);
     const zoneLabel = (C.zones.find(z => z.id === s.zone) || {}).label || "—";
 
-    const modeTitle = { individual: "Propuesta comercial", paquete: "Propuesta de paquete", vs: "Comparativo de productos" }[s.mode];
+    const modeTitle = { individual: "Propuesta comercial", paquete: "Propuesta de paquete", vs: "Comparativo de productos", desbloqueo: "Desbloqueo de leads" }[s.mode];
 
     // Cuerpo por modo
     let body;
     if (s.mode === "vs") body = this.renderVsBody(data);
+    else if (s.mode === "desbloqueo") body = this.renderUnlockCard();
     else body = h("div", { className: "pc-cards-row" }, data.items.map((it, i) => this.renderProductCard(it, i, data.items.length)));
 
     // Total
     let totalBlock = null;
     const listPriceOf = (r) => (r.zoneListPrice && r.zoneListPrice > r.finalPrice) ? r.zoneListPrice : r.originalPrice;
-    if (s.mode === "individual") {
+    if (s.mode === "desbloqueo") {
+      totalBlock = this.renderUnlockTotal(data.unlock);
+    } else if (s.mode === "individual") {
       const r = data.items[0].result;
       const listP = listPriceOf(r);
       const dPct = listP > 0 ? Math.round((listP - r.finalPrice) / listP * 100) : 0;
@@ -1086,6 +1134,11 @@ class Component extends DCLogic {
             h("div", { style: { font: "800 12px Nunito", color: "#1b8f51", marginTop: "6px" } }, "Vigencia de la propuesta: " + U.formatLong(U.fromISO(s.proposalValidUntil)))),
           h("a", { href: this.whatsappLink(), target: "_blank", rel: "noopener", style: { display: "inline-flex", alignItems: "center", gap: "8px", padding: "10px 16px", borderRadius: "10px", background: "#1E9D5B", color: "#fff", fontWeight: 800, fontSize: "13px", textDecoration: "none" } },
             h("span", { style: { fontSize: "16px" } }, "✆"), "Contactar por WhatsApp"))),
+
+        // Condiciones de la promo Desbloqueo
+        s.mode === "desbloqueo" ? h("div", { style: { padding: "2px 44px 10px" } },
+          h("div", { style: this.st.eyebrow }, "Condiciones de la promoción"),
+          h("div", { style: { font: "500 12px/1.5 Nunito", color: "#2A2A2E", marginTop: "6px" } }, C.leadUnlock.conditions)) : null,
 
         // Condiciones / notas de la propuesta (opcional)
         s.proposalNotes && s.proposalNotes.trim() ? h("div", { style: { padding: "2px 44px 6px" } },
@@ -1417,7 +1470,8 @@ class Component extends DCLogic {
       star: "M12 2l2.94 6.26 6.86.72-5.13 4.6 1.46 6.74L12 17.6 5.99 20.9l1.46-6.74-5.13-4.6 6.86-.72z",
       bolt: "M13 2L4.5 13.5H11l-1 8.5 8.5-12H12z",
       arrowup: "M12 3l7.5 8H15v10H9V11H4.5z",
-      diamond: "M5.5 3h13l3 5-9.5 13L3 8z"
+      diamond: "M5.5 3h13l3 5-9.5 13L3 8z",
+      unlock: "M6 10V7a6 6 0 0 1 11.6-2l-2.4.9A3.4 3.4 0 0 0 8.6 7v3H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"
     };
     return h("svg", { viewBox: "0 0 24 24", width: size, height: size, fill: color, style: { display: "block" } }, h("path", { d: paths[name] || paths.star }));
   }
@@ -2035,6 +2089,33 @@ class Component extends DCLogic {
       this.promoBox(item, t),
       this.cardPriceFooter(item, r, t, scale),
       ds && !this.INVIERNO_PROMO_MES ? this.dsBottomDeco(scale) : null);
+  }
+
+  // ===================== DESBLOQUEO DE LEADS =====================
+  renderUnlockCard() {
+    const h = React.createElement, LU = window.PC.config.leadUnlock, t = this.themes.green;
+    return h("div", { style: { display: "flex", flexDirection: "column", width: "100%", maxWidth: "380px", margin: "0 auto", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 18px 30px -14px rgba(17,17,17,.4), 0 4px 12px -8px rgba(17,17,17,.2)" } },
+      this.cardHeader({ productName: LU.title }, t, { badge: "", icon: "unlock", tagline: LU.tagline }, 1),
+      h("div", { style: { padding: "18px 18px 10px", textAlign: "center", minHeight: "120px", display: "flex", flexDirection: "column", justifyContent: "center" } },
+        h("div", { style: { font: "600 11px Nunito", color: "#6B6B73", marginBottom: "5px" } }, LU.valueLabel),
+        h("div", { style: { font: "800 46px/1 Nunito", color: t.main, letterSpacing: "-.02em" } }, (Number(this.state.unlockLeads) || 0).toLocaleString("es-MX"))),
+      this.cardBenefits(LU.benefits, t, 1));
+  }
+  // Resumen: precio sin IVA, IVA y precio final (sin precio por lead ni rango).
+  renderUnlockTotal(u) {
+    const h = React.createElement, U = window.PC.utils;
+    const row = (label, value) => h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "18px", marginBottom: "5px" } },
+      h("span", { style: { font: "600 12px Nunito", color: "#6B6B73" } }, label),
+      h("span", { style: { font: "700 15px Nunito", color: "#111" } }, value));
+    return h("div", { style: { marginTop: "14px", border: "1px solid rgba(17,17,17,.1)", borderRadius: "12px", padding: "13px 20px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "20px", background: "rgba(17,17,17,.045)", color: "#111" } },
+      h("div", { style: { flex: 1, font: "800 22px Nunito", letterSpacing: ".01em", textTransform: "uppercase", color: "#6B6B73" } }, "Total de inversión"),
+      h("div", { style: { minWidth: "280px" } },
+        row("Precio sin IVA", u ? U.money(u.subtotal) : "—"),
+        row("IVA (" + Math.round(window.PC.config.iva * 100) + "%)", u ? U.money(u.iva) : "—"),
+        h("div", { style: { height: "1px", background: "rgba(17,17,17,.12)", margin: "8px 0" } }),
+        h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "18px" } },
+          h("span", { style: { font: "800 12px Nunito", color: "#146b3d" } }, "Precio final con IVA"),
+          h("span", { style: { font: "800 28px Nunito", letterSpacing: "-.02em", color: "#1b8f51" } }, u ? U.money(u.total) : "—"))));
   }
 
   renderVsBody(data) {

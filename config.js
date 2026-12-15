@@ -34,6 +34,32 @@ window.PC.config = (function () {
         "Servicio hasta el **28 de febrero**"
       ]
     },
+    // Desbloqueo de leads (Sección 04 › "Desbloqueo"): promo independiente de los
+    // productos. Todos los leads se cobran al precio del rango alcanzado.
+    leadUnlock: {
+      // Vigencia (YYYY-MM-DD): fuera de este rango el botón se oculta
+      // (con ?admin=true en la URL siempre se ve, para poder revisarlo).
+      startsAt: "2026-12-17",
+      endsAt: "2026-12-22",
+      // Precio POR LEAD, SIN IVA, desde "min" leads. Uso interno: la propuesta
+      // del cliente nunca muestra el precio por lead ni los rangos.
+      tiers: [
+        { min: 1,    prices: { CDMX_EDOMEX: 50, JALISCO_NL: 35, RESTO: 18 } },
+        { min: 51,   prices: { CDMX_EDOMEX: 35, JALISCO_NL: 25, RESTO: 13 } },
+        { min: 100,  prices: { CDMX_EDOMEX: 30, JALISCO_NL: 20, RESTO: 12 } },
+        { min: 500,  prices: { CDMX_EDOMEX: 25, JALISCO_NL: 12, RESTO: 8 } },
+        { min: 1000, prices: { CDMX_EDOMEX: 10, JALISCO_NL: 8,  RESTO: 5 } }
+      ],
+      title: "Recupera tus oportunidades",
+      tagline: "Tus próximos clientes ya te buscaron. Sólo falta que los contactes.",
+      valueLabel: "Leads a desbloquear",
+      benefits: [
+        "Prospectos que **ya mostraron interés** en tus propiedades",
+        "Retoma la conversación y **dales seguimiento**",
+        "**Pago único** por el desbloqueo"
+      ],
+      conditions: "Vigencia de la promo del 17 al 22 de diciembre. Desbloqueo de leads por única vez. Este producto no desbloqueará los leads generados a futuro. No combinable con otras promociones."
+    },
     zones: [
       { id: "CDMX_EDOMEX", label: "CDMX / Estado de México" },
       { id: "JALISCO_NL",  label: "Jalisco / Nuevo León" },

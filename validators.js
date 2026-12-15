@@ -80,6 +80,11 @@ window.PC.Validators = (function () {
       if (completeCount < 2) missing.push("El paquete requiere mínimo 2 productos completos");
     } else if (state.mode === "vs") {
       if (completeCount < 2) missing.push("El comparativo VS requiere 2 productos completos");
+    } else if (state.mode === "desbloqueo") {
+      const LU = CFG.leadUnlock, U = window.PC.utils;
+      if (!(Number(state.unlockLeads) > 0)) missing.push("Cantidad de leads a desbloquear");
+      if (state.proposalValidUntil && state.proposalValidUntil > LU.endsAt)
+        missing.push("La vigencia no puede pasar del " + U.formatLong(U.fromISO(LU.endsAt)));
     }
 
     // Reúne faltantes de cada producto (resumen).

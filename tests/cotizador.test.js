@@ -68,4 +68,12 @@ assert.strictEqual(PR.matches(promoTest, { date: fecha, mode: 'individual' }).ok
 assert.strictEqual(PR.matches(promoTest, { date: win.PC.utils.fromISO('2026-12-05'), mode: 'individual' }).ok, false);
 // Teléfonos de asesores sin espacios
 win.PC.config.advisors.forEach(a => assert.strictEqual(a.phone, a.phone.trim()));
+// Desbloqueo de leads: límites de cada rango, por zona (sin IVA) e IVA
+const des = (n, z) => C.calcularDesbloqueo(n, z);
+[[1, 50, 35, 18], [50, 50, 35, 18], [51, 35, 25, 13], [99, 35, 25, 13], [100, 30, 20, 12], [499, 30, 20, 12], [500, 25, 12, 8], [999, 25, 12, 8], [1000, 10, 8, 5], [25000, 10, 8, 5]]
+  .forEach(([n, a, b, c]) => ['CDMX_EDOMEX', 'JALISCO_NL', 'RESTO'].forEach((z, i) => assert.strictEqual(des(n, z).subtotal, n * [a, b, c][i])));
+assert.strictEqual(des(100, 'CDMX_EDOMEX').total, 3480);
+assert.strictEqual(des(100, 'CDMX_EDOMEX').iva, 480);
+assert.strictEqual(des('', 'RESTO'), null);
+assert.strictEqual(des(10, ''), null);
 console.log('cotizador: OK', { mensual, conPromo });

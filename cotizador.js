@@ -283,7 +283,23 @@ window.PC.Cotizador = (function () {
     return { cfg, result, promoEval, csvInfo };
   }
 
+  // ---------------- Desbloqueo de leads ----------------
+  // Precio según cantidad y zona (config.js › leadUnlock). Precios sin IVA.
+  // -> { leads, min, max, unitPrice, subtotal, iva, total } o null si falta un dato.
+  function calcularDesbloqueo(cantidad, zona) {
+    const leads = Math.floor(Number(cantidad) || 0);
+    const tiers = window.PC.config.leadUnlock.tiers;
+    if (leads < 1 || !zona) return null;
+    const i = tiers.filter(t => t.min <= leads).length - 1;
+    const unitPrice = tiers[i].prices[zona];
+    if (unitPrice == null) return null;
+    const subtotal = leads * unitPrice;
+    const total = Math.round(subtotal * (1 + window.PC.config.iva));
+    return { leads, min: tiers[i].min, max: tiers[i + 1] ? tiers[i + 1].min - 1 : null, unitPrice, subtotal, iva: total - subtotal, total };
+  }
+
   return {
+    calcularDesbloqueo,
     parseCSV, csvRowFinal, cargarCatalogo, defaultCoverage, productConfig,
     productosDisponibles, periodos, zonaDeEstado, csvPeriodInfo, calcularProducto
   };

@@ -37,6 +37,7 @@ Compatible con **GitHub Pages**.
 - **Promociones del mes:** `promotions.js` (o el modo admin en la app).
 - **Asesores / bancos / textos / beneficios:** `config.js`.
 - **Bonificación de Dic:** `decemberBonus` en `config.js`; solo se ofrece entre `startsAt` y `endsAt`.
+- **Desbloqueo de leads:** `leadUnlock` en `config.js` (precios sin IVA, textos y vigencia). Para verlo fuera de vigencia: `Calculadora.dc.html?admin=true`.
 
 ## Administración dentro de la app
 - **Persistencia en navegador desactivada.** La app NO usa localStorage/sessionStorage/
