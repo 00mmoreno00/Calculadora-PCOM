@@ -782,8 +782,8 @@ class Component extends DCLogic {
       h("div", null,
         this.field("Cantidad de leads a desbloquear", h("input", { type: "text", inputMode: "numeric", style: this.st.input, value: s.unlockLeads, placeholder: "Ej. 120", onChange: e => this.set("unlockLeads", e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 7)) })),
         u ? h("div", { style: { padding: "13px 14px", borderRadius: "10px", border: "1px solid #C3E7D2", background: "#F3FBF6" } },
-          row("Precio por lead sin IVA (uso interno)", U.money(u.unitPrice)),
           row("Rango aplicado (uso interno)", u.max == null ? fmt(u.min) + " o más" : fmt(u.min) + " a " + fmt(u.max)),
+          row("Precio por lead sin IVA (uso interno)", U.money(u.unitPrice)),
           h("div", { style: { height: "1px", background: "#C3E7D2", margin: "6px 0" } }),
           row("Precio final con IVA", U.money(u.total), true))
           : h("div", { style: { font: "500 11.5px/1.4 Nunito", color: "#6B6B73" } }, s.zone ? "Captura la cantidad de leads para calcular el precio." : "Selecciona el estado (Sección 03) y la cantidad de leads para calcular el precio.")));
