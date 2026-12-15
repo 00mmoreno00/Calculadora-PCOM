@@ -58,8 +58,7 @@ window.PC.config = (function () {
         "Retoma la conversación y **dales seguimiento**",
         "**Pago único** por el desbloqueo"
       ],
-      conditions: "Vigencia de la promo del 17 al 22 de diciembre. Desbloqueo de leads por única vez. Este producto no desbloqueará los leads generados a futuro. No combinable con otras promociones.",
-      legalNote: "Precios expresados en pesos mexicanos (MXN) con IVA incluido. Esta propuesta es de carácter informativo y no constituye un contrato. Precios y promociones sujetos a cambios sin previo aviso una vez vencida la vigencia indicada."
+      conditions: "Vigencia de la promo del 17 al 22 de diciembre. Desbloqueo de leads por única vez. Este producto no desbloqueará los leads generados a futuro. No combinable con otras promociones."
     },
     zones: [
       { id: "CDMX_EDOMEX", label: "CDMX / Estado de México" },
@@ -114,7 +113,7 @@ window.PC.config = (function () {
       reference: "Nombre del cliente"
     },
     introMessage: "Tus propiedades merecen estar donde los compradores ya están buscando.",
-    legalNote: "Precios expresados en pesos mexicanos (MXN) más IVA. Esta propuesta es de carácter informativo y no constituye un contrato. Precios y promociones sujetos a cambios sin previo aviso una vez vencida la vigencia indicada.",
+    legalNote: "Precios expresados en pesos mexicanos (MXN) con IVA incluido. Esta propuesta es de carácter informativo y no constituye un contrato. Precios y promociones sujetos a cambios sin previo aviso una vez vencida la vigencia indicada.",
     proposalValidityBusinessDays: 7,
     benefits: {
       elite: [
