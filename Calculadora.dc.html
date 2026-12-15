@@ -2092,29 +2092,37 @@ class Component extends DCLogic {
   // ===================== DESBLOQUEO DE LEADS =====================
   renderUnlockCard() {
     const h = React.createElement, LU = window.PC.config.leadUnlock, t = this.themes.green;
-    return h("div", { style: { display: "flex", flexDirection: "column", width: "100%", maxWidth: "380px", margin: "0 auto", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 18px 30px -14px rgba(17,17,17,.4), 0 4px 12px -8px rgba(17,17,17,.2)" } },
+    return h("div", { style: { display: "flex", flexDirection: "column", width: "100%", maxWidth: "430px", margin: "0 auto", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 18px 30px -14px rgba(17,17,17,.4), 0 4px 12px -8px rgba(17,17,17,.2)" } },
       this.cardHeader({ productName: LU.title }, t, { badge: "", icon: "unlock", tagline: LU.tagline }, 1),
       h("div", { style: { padding: "18px 18px 10px", textAlign: "center", minHeight: "120px", display: "flex", flexDirection: "column", justifyContent: "center" } },
         h("div", { style: { font: "600 11px Nunito", color: "#6B6B73", marginBottom: "5px" } }, LU.valueLabel),
         h("div", { style: { font: "800 46px/1 Nunito", color: t.main, letterSpacing: "-.02em" } }, (Number(this.state.unlockLeads) || 0).toLocaleString("es-MX"))),
-      // Los beneficios dejan libre la esquina donde se asoma el muñeco de jengibre.
-      h("div", { style: { position: "relative", paddingRight: "58px" } },
-        h("div", { "aria-hidden": "true", style: { position: "absolute", right: "-20px", bottom: "-46px", width: "104px", height: "126px", lineHeight: 0, pointerEvents: "none" }, dangerouslySetInnerHTML: { __html: this.gingerbreadSvg() } }),
+      h("div", { style: { position: "relative" } },
+        h("div", { "aria-hidden": "true", style: { position: "absolute", right: 0, bottom: 0, width: "72px", height: "83px", lineHeight: 0, pointerEvents: "none" }, dangerouslySetInnerHTML: { __html: this.gingerbreadSvg() } }),
         h("div", { style: { position: "relative" } }, this.cardBenefits(LU.benefits, t, 1))));
   }
   // Muñeco de jengibre. Cadena SVG (no React) para que html2canvas lo pinte igual en el PDF.
+  // El dibujo termina justo en la esquina: la tarjeta recorta lo que sobra.
   gingerbreadSvg() {
-    const ice = (d) => '<path d="' + d + '" fill="none" stroke="#fff5e6" stroke-width="3" stroke-linecap="round"/>';
     const dot = (x, y, r, c) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>';
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 145" width="104" height="126"><g transform="rotate(-14 56 80)">' +
-      '<path d="M78 56 C96 48 108 54 111 66 C114 78 102 86 89 83" fill="#b9773f"/>' +
-      '<path d="M52 33 C43 19 49 6 63 5 C77 4 85 17 79 31 C91 35 96 44 92 54 C89 63 78 66 71 62 L76 86 C83 95 83 111 73 116 C64 121 57 112 54 101 C51 111 43 120 34 116 C24 111 25 95 31 86 L37 62 C28 67 17 63 14 53 C11 43 17 34 29 31 C24 18 31 6 45 6 C54 6 58 15 52 33 Z" fill="#bf7b42" stroke="#9b5d2f" stroke-width="2"/>' +
-      '<path d="M40 14 C55 -2 80 3 87 26 L56 25 Z" fill="#c63a3a"/>' +
-      '<path d="M37 23 C48 18 71 18 89 25" fill="none" stroke="#fff6ea" stroke-width="8" stroke-linecap="round"/>' +
-      dot(90, 27, 8, "#fff6ea") + dot(48, 34, 3, "#3c2416") + dot(66, 34, 3, "#3c2416") +
-      ice("M48 45 C53 51 60 51 66 45") + dot(42, 42, 3.7, "#df907f") + dot(72, 42, 3.7, "#df907f") +
-      dot(56, 58, 4, "#fff5e6") + dot(56, 71, 4, "#fff5e6") + dot(56, 84, 4, "#fff5e6") +
-      ice("M33 61 C37 65 41 65 45 61") + ice("M67 61 C71 65 75 65 79 61") + ice("M35 102 C39 106 43 106 47 102") + ice("M62 102 C66 106 70 106 74 102") + '</g></svg>';
+    const line = (d, w) => '<path d="' + d + '" fill="none" stroke="#fff5e1" stroke-width="' + w + '" stroke-linecap="round"/>';
+    const cookie = (d) => '<path d="' + d + '" fill="url(#gbCookie)" stroke="#a5652f" stroke-width="18" stroke-linejoin="round"/>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 40 732 844" width="72" height="83" preserveAspectRatio="xMaxYMax meet">' +
+      '<defs><linearGradient id="gbCookie" gradientUnits="userSpaceOnUse" x1="150" y1="350" x2="800" y2="850"><stop offset="0" stop-color="#d0965a"/><stop offset="1" stop-color="#bf7f43"/></linearGradient></defs>' +
+      // cuerpo y brazos
+      cookie("M320 622 C230 608 104 620 97 720 C94 800 200 848 375 866 L390 930 L870 930 L792 795 L732 690 L860 580 L860 372 C760 345 690 400 620 480 Z") +
+      // cabeza
+      cookie("M140 400 C150 510 225 585 325 622 C450 640 570 580 617 490 C630 390 610 290 555 225 Z") +
+      // gorrito
+      '<path d="M118 345 C103 270 115 205 145 172 L310 95 C390 66 470 70 545 96 L545 190 C400 210 250 260 118 345 Z" fill="#b83037"/>' +
+      line("M130 384 C250 290 400 225 532 202", 82) + dot(602, 127, 73, "#fff5e1") +
+      // cara
+      dot(287, 414, 32, "#3c2218") + dot(466, 334, 32, "#3c2218") + dot(263, 516, 42, "#df8f80") + dot(557, 385, 42, "#df8f80") +
+      line("M338 480 C400 512 455 500 484 415", 28) +
+      // bufanda
+      '<path d="M308 632 C430 632 540 580 625 492 L667 582 L598 655 L778 818 L690 900 L512 700 C460 722 400 730 350 727 Z" fill="#226a4b"/>' +
+      // glaseado
+      line("M133 733 L225 724 L207 800 L303 806", 28) + line("M788 418 L757 510 L822 512 L782 615", 28) + dot(514, 823, 42, "#fff5e1") + '</svg>';
   }
 
   renderVsBody(data) {
