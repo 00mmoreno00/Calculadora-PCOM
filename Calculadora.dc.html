@@ -1737,8 +1737,8 @@ class Component extends DCLogic {
     const bonus = item.bonusMonths ? " (recibe " + (r.months + item.bonusMonths) + " meses)" : "";
     return r.periodLabel + bonus + (item.extraMonths ? " (+" + item.extraMonths + " mes cortesía)" : "");
   }
-  // Footer del modo VS: resumen comercial completo por tarjeta (mismos valores
-  // que miniPriceSummary del panel izquierdo). Solo se usa en Comparativo de productos.
+  // Footer del modo VS: resumen comercial por tarjeta, solo con precios con IVA
+  // (sin descuento se muestra únicamente el precio final). Solo se usa en Comparativo de productos.
   vsPriceFooter(item, r, t, scale) {
     const h = React.createElement, U = window.PC.utils, s = scale || 1, px = (n) => this.px(n, s);
     const row = (label, value, o) => { o = o || {}; return h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: px(12), marginBottom: o.mb != null ? o.mb : px(4) } },
@@ -1750,7 +1750,7 @@ class Component extends DCLogic {
     const periodTxt = this.periodText(item, r);
     return h("div", { style: { position: "relative", marginTop: "auto", padding: px(14) + " " + px(18), background: "#fff", borderTop: "1px solid " + t.border } },
       row("Periodo", periodTxt, { valueColor: "#111" }),
-      row("Precio total sin IVA", U.money(listPrice), { strike: hasDisc, valueColor: hasDisc ? "#A5A5AD" : "#111" }),
+      hasDisc ? row("Precio total con IVA", U.money(Math.round(listPrice * (1 + window.PC.config.iva))), { strike: true, valueColor: "#A5A5AD" }) : null,
       hasDisc ? row("Descuento", "−" + discPct + "%", { labelColor: "#1b8f51", valueColor: "#1b8f51" }) : null,
       h("div", { style: { height: "1px", background: "#E0E0E6", margin: px(7) + " 0" } }),
       row("Precio final con IVA", U.money(r.finalPriceIVA), { strong: true, big: true, labelColor: "#146b3d", valueColor: "#1b8f51", mb: "0" }));
