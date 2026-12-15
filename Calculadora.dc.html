@@ -2097,7 +2097,24 @@ class Component extends DCLogic {
       h("div", { style: { padding: "18px 18px 10px", textAlign: "center", minHeight: "120px", display: "flex", flexDirection: "column", justifyContent: "center" } },
         h("div", { style: { font: "600 11px Nunito", color: "#6B6B73", marginBottom: "5px" } }, LU.valueLabel),
         h("div", { style: { font: "800 46px/1 Nunito", color: t.main, letterSpacing: "-.02em" } }, (Number(this.state.unlockLeads) || 0).toLocaleString("es-MX"))),
-      this.cardBenefits(LU.benefits, t, 1));
+      // Los beneficios dejan libre la esquina donde se asoma el muñeco de jengibre.
+      h("div", { style: { position: "relative", paddingRight: "58px" } },
+        h("div", { "aria-hidden": "true", style: { position: "absolute", right: "-20px", bottom: "-46px", width: "104px", height: "126px", lineHeight: 0, pointerEvents: "none" }, dangerouslySetInnerHTML: { __html: this.gingerbreadSvg() } }),
+        h("div", { style: { position: "relative" } }, this.cardBenefits(LU.benefits, t, 1))));
+  }
+  // Muñeco de jengibre. Cadena SVG (no React) para que html2canvas lo pinte igual en el PDF.
+  gingerbreadSvg() {
+    const ice = (d) => '<path d="' + d + '" fill="none" stroke="#fff5e6" stroke-width="3" stroke-linecap="round"/>';
+    const dot = (x, y, r, c) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 145" width="104" height="126"><g transform="rotate(-14 56 80)">' +
+      '<path d="M78 56 C96 48 108 54 111 66 C114 78 102 86 89 83" fill="#b9773f"/>' +
+      '<path d="M52 33 C43 19 49 6 63 5 C77 4 85 17 79 31 C91 35 96 44 92 54 C89 63 78 66 71 62 L76 86 C83 95 83 111 73 116 C64 121 57 112 54 101 C51 111 43 120 34 116 C24 111 25 95 31 86 L37 62 C28 67 17 63 14 53 C11 43 17 34 29 31 C24 18 31 6 45 6 C54 6 58 15 52 33 Z" fill="#bf7b42" stroke="#9b5d2f" stroke-width="2"/>' +
+      '<path d="M40 14 C55 -2 80 3 87 26 L56 25 Z" fill="#c63a3a"/>' +
+      '<path d="M37 23 C48 18 71 18 89 25" fill="none" stroke="#fff6ea" stroke-width="8" stroke-linecap="round"/>' +
+      dot(90, 27, 8, "#fff6ea") + dot(48, 34, 3, "#3c2416") + dot(66, 34, 3, "#3c2416") +
+      ice("M48 45 C53 51 60 51 66 45") + dot(42, 42, 3.7, "#df907f") + dot(72, 42, 3.7, "#df907f") +
+      dot(56, 58, 4, "#fff5e6") + dot(56, 71, 4, "#fff5e6") + dot(56, 84, 4, "#fff5e6") +
+      ice("M33 61 C37 65 41 65 45 61") + ice("M67 61 C71 65 75 65 79 61") + ice("M35 102 C39 106 43 106 47 102") + ice("M62 102 C66 106 70 106 74 102") + '</g></svg>';
   }
 
   renderVsBody(data) {
