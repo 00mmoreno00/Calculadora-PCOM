@@ -27,7 +27,8 @@ window.PC.config = (function () {
       period: "bimestral",
       // Vigencia (YYYY-MM-DD): fuera de este rango el switch se oculta y no se aplica.
       startsAt: "2026-12-01",
-      endsAt: "2026-12-31",
+      // Promo retirada el 17/dic/2026 (terminaba el 2026-12-31).
+      endsAt: "2026-12-16",
       benefits: [
         "Desbloquea tus leads",
         "Te regalamos **Diciembre**",
