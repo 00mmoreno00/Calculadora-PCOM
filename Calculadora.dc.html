@@ -175,7 +175,9 @@ class Component extends DCLogic {
     green: { main: "#0B3D26", accent: "#146B3F", soft: "#E4F5EC", border: "#C3E7D2", chip: "#1E9D5B" },
     gold:  { main: "#4F3606", accent: "#7A5508", soft: "#FAF2DC", border: "#EAD8A6", chip: "#C58A1A" },
     blue:  { main: "#0F2B5E", accent: "#1B4F9E", soft: "#E7F0FC", border: "#C4DAF6", chip: "#2A6FDB" },
-    olive: { main: "#2F4300", accent: "#476A00", soft: "#EFF5DE", border: "#D6E5AC", chip: "#6F9E0A" }
+    olive: { main: "#2F4300", accent: "#476A00", soft: "#EFF5DE", border: "#D6E5AC", chip: "#6F9E0A" },
+    // Oportunidades Ilimitadas: celeste claro #EBF9FF con #1E7399.
+    celeste: { main: "#155775", accent: "#1E7399", soft: "#EBF9FF", border: "#BFE3F2", chip: "#2B93C0" }
   };
 
   // ===================== CICLO DE VIDA =====================
@@ -2068,9 +2070,14 @@ class Component extends DCLogic {
       d("spark", 10, { right: px(8), bottom: px(8), key: "s5" }));
   }
 
+  // Colores de la tarjeta. La Promo del mes navideña conserva su paleta verde.
+  cardTheme(item) {
+    if (this.INVIERNO_PROMO_MES && this.isDiscountCard(item) && !item.decBonus) return this.themes.olive;
+    return this.themes[item.result.theme] || this.themes.green;
+  }
   renderProductCard(item, idx, count) {
     const h = React.createElement;
-    const r = item.result, t = this.themes[r.theme] || this.themes.green;
+    const r = item.result, t = this.cardTheme(item);
     const meta = this.pcfg(r.productId);
     const benefits = this.cardBenefitList(item, meta);
     const scale = this.cardScale(count);
@@ -2129,7 +2136,7 @@ class Component extends DCLogic {
     const h = React.createElement, C = window.PC.config;
     const scale = this.cardScale(2);
     const col = (item, tag) => {
-      const r = item.result, t = this.themes[r.theme] || this.themes.green;
+      const r = item.result, t = this.cardTheme(item);
       const meta = this.pcfg(r.productId), benefits = this.cardBenefitList(item, meta);
       const hw = this.isHalloweenCard(item), ds = this.isDiscountCard(item);
       return h("div", { style: { position: "relative", flex: 1, display: "flex", flexDirection: "column", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 4px 16px -10px rgba(17,17,17,.22)" } },
