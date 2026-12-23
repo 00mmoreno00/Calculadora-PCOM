@@ -41,7 +41,7 @@ window.PC.config = (function () {
       // Vigencia (YYYY-MM-DD): fuera de este rango el botón se oculta
       // (con ?admin=true en la URL siempre se ve, para poder revisarlo).
       startsAt: "2026-12-17",
-      endsAt: "2026-12-22",
+      endsAt: "2026-12-31",
       // Precio POR LEAD, SIN IVA, desde "min" leads. Uso interno: la propuesta
       // del cliente nunca muestra el precio por lead ni los rangos.
       tiers: [
@@ -59,7 +59,7 @@ window.PC.config = (function () {
         "Retoma la conversación y **dales seguimiento**",
         "**Pago único** por el desbloqueo"
       ],
-      conditions: "Vigencia de la promo del 17 al 22 de diciembre. Desbloqueo de leads por única vez. Este producto no desbloqueará los leads generados a futuro. No combinable con otras promociones."
+      conditions: "Vigencia de la promo del 17 al 31 de diciembre. Desbloqueo de leads por única vez. Este producto no desbloqueará los leads generados a futuro. No combinable con otras promociones."
     },
     zones: [
       { id: "CDMX_EDOMEX", label: "CDMX / Estado de México" },
