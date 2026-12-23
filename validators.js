@@ -31,6 +31,8 @@ window.PC.Validators = (function () {
     if (cfg.productId === "destacados" || cfg.productId === "prime") {
       const conf = D[cfg.productId], name = cfg.productId === "destacados" ? "Destacados" : "Prime";
       if (!cfg.pkgOption) missing.push("Paquete " + name);
+      // El inventario define el precio: sin él no hay cotización válida.
+      if (cfg.pkgOption !== "personalizado" && !(Number(cfg.inventory) >= 1)) missing.push("Inventario del cliente");
       if (cfg.pkgOption === "personalizado") {
         const q = Number(cfg.quantity) || 0;
         if (q < conf.minQty) missing.push("Número de avisos " + name + " (mínimo " + conf.minQty + ")");

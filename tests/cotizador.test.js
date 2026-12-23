@@ -37,6 +37,10 @@ assert.strictEqual(r.finalPrice, 700);
   assert.strictEqual(av('destacados', '1', '4', 'Hidalgo', { period: 'trimestral', promoOn: true, manualDiscountPct: 10 }).finalPrice, 2268);
   if (filas.length) assert.strictEqual(t.zoneListPrice, 7200);
 });
+// El rango sale solo del inventario; arriba de 50 sigue el precio por aviso de 50
+[['', '1'], [4, '1'], [5, '5'], [9, '5'], [10, '10'], [19, '10'], [20, '20'], [49, '20'], [50, '50'], [120, '50']].forEach(([n, op]) =>
+  ['destacados', 'prime'].forEach(id => assert.strictEqual(win.PC.PricingEngine.avisosPackageFor(id, n), op)));
+assert.strictEqual(cotiza({ productId: 'destacados', pkgOption: '50', inventory: '120' }, 'Ciudad de México').finalPrice, 24000);
 // Anual con Promo del mes (40% adicional)
 const mensual = cotiza({ productId: 'oportunidades', oppOption: '10', period: 'anual' }, 'Ciudad de México').finalPrice;
 const conPromo = cotiza({ productId: 'oportunidades', oppOption: '10', period: 'anual', monthlyPromoOn: true }, 'Ciudad de México').finalPrice;

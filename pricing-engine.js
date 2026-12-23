@@ -34,7 +34,14 @@ window.PC.PricingEngine = (function () {
   // rango de la cobertura. Sin inventario (o por debajo) se cobra el minimo del rango.
   function avisosUnits(cfg) {
     const lim = inventoryLimits(cfg);
-    return lim ? U.clamp(Math.round(Number(cfg.inventory) || 0), lim.min, lim.max) : Number(cfg.pkgOption || "1");
+    return lim ? U.clamp(Math.round(Number(cfg.inventory) || 0), lim.min, lim.max == null ? Infinity : lim.max) : Number(cfg.pkgOption || "1");
+  }
+
+  // Rango (paquete) de Destacados/Prime que corresponde al inventario del
+  // cliente. Es interno: la UI no lo muestra ni lo pide.
+  function avisosPackageFor(productId, inventory) {
+    const pk = D[productId].packages, inv = Math.round(Number(inventory) || 0);
+    return String(pk.filter(n => n <= inv).pop() || pk[0]);
   }
 
   // Factor sobre el precio del paquete: precio por aviso del rango
@@ -242,7 +249,7 @@ window.PC.PricingEngine = (function () {
       }
       const pk = D[id].packages, i = pk.indexOf(Number(opt));
       if (i < 0) return null;
-      return { min: pk[i], max: i < pk.length - 1 ? pk[i + 1] - 1 : pk[i] };
+      return { min: pk[i], max: i < pk.length - 1 ? pk[i + 1] - 1 : null };
     }
     return null;
   }
@@ -458,5 +465,5 @@ window.PC.PricingEngine = (function () {
     };
   }
 
-  return { computePrice, computePackage, months, customPackageMonthly, packageListInfo, inventoryLimits, avisosFactor };
+  return { computePrice, computePackage, months, customPackageMonthly, packageListInfo, inventoryLimits, avisosFactor, avisosPackageFor };
 })();

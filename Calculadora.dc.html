@@ -442,6 +442,8 @@ class Component extends DCLogic {
     const products = this.state.products.map((p, i) => {
       if (i !== idx) return p;
       const np = Object.assign({}, p, patch);
+      // Destacados/Prime: el rango de precio sale solo del inventario.
+      if (np.productId === "destacados" || np.productId === "prime") np.pkgOption = window.PC.PricingEngine.avisosPackageFor(np.productId, np.inventory);
       // El inventario nunca puede pasar del máximo que ofrece la cobertura.
       const lim = window.PC.PricingEngine.inventoryLimits(Object.assign({}, np, { zone: this.state.zone }));
       if (lim && lim.max != null && Number(np.inventory) > lim.max) np.inventory = String(lim.max);
@@ -945,16 +947,7 @@ class Component extends DCLogic {
       if (p.oppOption === "personalizado")
         conditional.push(this.customPackageBuilder(idx, p));
     } else if (p.productId === "destacados" || p.productId === "prime") {
-      const conf = p.productId === "destacados" ? D.destacados : D.prime;
-      const opts = this.defaultCoverage(p.productId).map(o => ({ value: o.value, label: o.label }));
-      conditional.push(this.field("Cobertura", this.select(p.pkgOption || "1", v => this.updateProduct(idx, { pkgOption: v }), opts)));
-      if (p.pkgOption === "personalizado")
-        conditional.push(this.field("Número de avisos ($" + (() => {
-          const qEff = Math.max(Math.round(Number(p.quantity) || 0), conf.minQty);
-          const pkg = conf.packages.filter(n => n <= qEff).pop() || conf.packages[0];
-          return (conf.packagePrices[pkg] / pkg).toLocaleString("es-MX");
-        })() + " de lista por aviso al mes)",
-          h("input", { type: "number", min: String(conf.minQty), style: this.st.input, value: p.quantity, onChange: e => this.updateProduct(idx, { quantity: e.target.value }) })));
+      // Sin campo extra: el rango de precio es interno (ver updateProduct).
     } else {
       // Producto personalizado (admin): cantidad de unidades.
       conditional.push(this.field("Cantidad", h("input", { type: "number", min: "1", style: this.st.input, value: p.quantity, onChange: e => this.updateProduct(idx, { quantity: e.target.value }) })));
@@ -963,7 +956,8 @@ class Component extends DCLogic {
     const r = item.result;
     const complete = item.validation.complete;
     // Rango de inventario que permite la cobertura elegida (ver inventoryLimits).
-    const invLim = window.PC.PricingEngine.inventoryLimits(Object.assign({}, p, { zone: s.zone }));
+    const isAvisos = p.productId === "destacados" || p.productId === "prime";
+    const invLim = isAvisos ? null : window.PC.PricingEngine.inventoryLimits(Object.assign({}, p, { zone: s.zone }));
     const invNum = Number(p.inventory) || 0;
     const invBad = !!(invLim && invNum > 0 && (invNum < invLim.min || (invLim.max != null && invNum > invLim.max)));
     const fmt = (n) => n.toLocaleString("es-MX");
