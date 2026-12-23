@@ -22,6 +22,21 @@ r = cotiza({ productId: 'elite', eliteOption: 'hasta300' }, 'Puebla');
 assert.strictEqual(r.finalPrice, 2975);
 r = cotiza({ productId: 'prime', pkgOption: '1' }, 'Ciudad de México');
 assert.strictEqual(r.finalPrice, 700);
+// Destacados/Prime: inventario x precio por aviso del rango (con y sin CSV)
+[rows, []].forEach(filas => {
+  const av = (productId, pkgOption, inventory, estado, extra) => C.calcularProducto(Object.assign({ productId, pkgOption, inventory, period: 'mensual', quantity: 1, customPackages: [] }, extra),
+    { rows: filas, zone: C.zonaDeEstado(estado), stateName: estado, mode: 'individual', date: fecha }).result;
+  [['destacados', '1', 600, [1, 2, 4]], ['destacados', '5', 500, [5, 7, 9]], ['destacados', '10', 350, [10, 19]], ['destacados', '20', 300, [20, 49]], ['destacados', '50', 200, [50]],
+   ['prime', '1', 700, [1, 4]], ['prime', '5', 600, [5, 9]], ['prime', '10', 450, [10, 19]], ['prime', '20', 400, [20, 49]], ['prime', '50', 350, [50]]]
+    .forEach(([id, op, unit, invs]) => invs.forEach(n => [['Ciudad de México', 1], ['Jalisco', 0.5], ['Hidalgo', 0.35]].forEach(([e, k]) =>
+      assert.strictEqual(av(id, op, String(n), e).finalPrice, Math.round(unit * n * k), [id, op, n, e].join(' ')))));
+  assert.strictEqual(av('destacados', '1', '', 'Ciudad de México').finalPrice, 600); // sin inventario: minimo del rango
+  const t = av('destacados', '1', '4', 'Hidalgo', { period: 'trimestral' });
+  assert.strictEqual(t.finalPrice, 2520);
+  assert.strictEqual(t.finalPriceIVA, 2923);
+  assert.strictEqual(av('destacados', '1', '4', 'Hidalgo', { period: 'trimestral', promoOn: true, manualDiscountPct: 10 }).finalPrice, 2268);
+  if (filas.length) assert.strictEqual(t.zoneListPrice, 7200);
+});
 // Anual con Promo del mes (40% adicional)
 const mensual = cotiza({ productId: 'oportunidades', oppOption: '10', period: 'anual' }, 'Ciudad de México').finalPrice;
 const conPromo = cotiza({ productId: 'oportunidades', oppOption: '10', period: 'anual', monthlyPromoOn: true }, 'Ciudad de México').finalPrice;

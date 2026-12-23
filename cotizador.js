@@ -276,8 +276,10 @@ window.PC.Cotizador = (function () {
     result.productName = pc.name; // nombre configurable (admin)
     result.theme = pc.theme;      // tema configurable (admin)
     // Descuento de ZONA proveniente del CSV (precio de lista vs precio final).
-    if (csvInfo && csvInfo.base != null && csvInfo.discountPct > 0 && csvInfo.base > result.finalPrice) {
-      result.zoneListPrice = Math.round(csvInfo.base);
+    // En Destacados/Prime la lista tambien se multiplica por el inventario.
+    const zoneList = csvInfo && csvInfo.base != null ? csvInfo.base * PE.avisosFactor(cfg) : null;
+    if (zoneList != null && csvInfo.discountPct > 0 && zoneList > result.finalPrice) {
+      result.zoneListPrice = Math.round(zoneList);
       result.zoneDiscountPct = csvInfo.discountPct;
     }
     return { cfg, result, promoEval, csvInfo };

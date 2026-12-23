@@ -30,6 +30,19 @@ window.PC.PricingEngine = (function () {
     return (cfg.productId === "destacados" || cfg.productId === "prime") && (cfg.pkgOption || "1") !== "personalizado";
   }
 
+  // Destacados/Prime: avisos que se cobran = inventario del cliente, dentro del
+  // rango de la cobertura. Sin inventario (o por debajo) se cobra el minimo del rango.
+  function avisosUnits(cfg) {
+    const lim = inventoryLimits(cfg);
+    return lim ? U.clamp(Math.round(Number(cfg.inventory) || 0), lim.min, lim.max) : Number(cfg.pkgOption || "1");
+  }
+
+  // Factor sobre el precio del paquete: precio por aviso del rango
+  // (paquete / avisos del paquete) x avisos cobrados. 1 para lo demas.
+  function avisosFactor(cfg) {
+    return isAvisosPackage(cfg) ? avisosUnits(cfg) / Number(cfg.pkgOption || "1") : 1;
+  }
+
   function unitFormulaMonthly(cfg, meta) {
     if (!D.getUnitFormulaMonthlyPrice) return null;
     const zoneObj = (CFG.zones || []).find(z => z.id === cfg.zone) || {};
@@ -194,7 +207,8 @@ window.PC.PricingEngine = (function () {
       return { monthly: 0, listMonthly: 0, quantity: null, coveredLabel: "", warnings, errors };
     }
     const pct = (D.zoneDiscountPct && D.zoneDiscountPct[cfg.zone]) || 0;
-    return { monthly: list * (1 - pct / 100), listMonthly: list, quantity: Number(opt), coveredLabel: "Paquete " + opt + " aviso(s) " + label, warnings, errors };
+    const units = avisosUnits(cfg), total = list * avisosFactor(cfg);
+    return { monthly: total * (1 - pct / 100), listMonthly: total, quantity: units, coveredLabel: units + " aviso(s) " + label, warnings, errors };
   }
 
   // ---- INVENTARIO DEL CLIENTE: rango permitido según la cobertura -----
@@ -283,7 +297,7 @@ window.PC.PricingEngine = (function () {
     if (cfg.basePriceOverride != null && cfg.basePriceOverride !== "" && Number(cfg.basePriceOverride) > 0) {
       const bp = Number(cfg.basePriceOverride);
       if (cfg.productId === "elite" || cfg.productId === "oportunidades" || isAvisosPackage(cfg)) {
-        regionalPrice = bp * m;
+        regionalPrice = bp * avisosFactor(cfg) * m;
       } else {
         const q = productQty(cfg);
         regionalPrice = bp * q * m;
@@ -444,5 +458,5 @@ window.PC.PricingEngine = (function () {
     };
   }
 
-  return { computePrice, computePackage, months, customPackageMonthly, packageListInfo, inventoryLimits };
+  return { computePrice, computePackage, months, customPackageMonthly, packageListInfo, inventoryLimits, avisosFactor };
 })();
