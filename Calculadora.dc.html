@@ -483,6 +483,8 @@ class Component extends DCLogic {
         pc: pc, rows: this._priceCatalogRows || [], zone: s.zone, stateName: s.stateName,
         mode: s.mode, products: productIds, date: date
       });
+      // Sin estado no hay precio: tampoco se muestran las cortesías que dependen de él.
+      if (!s.stateName) result.promoGift = null;
       const validation = V.validateProduct(Object.assign({}, cfg, { startDate: p.startDate }), result);
       // Restricción por estado(s) (admin): el producto solo aplica en los estados listados.
       if (pc.states.length && pc.states.indexOf(s.stateName) < 0) {
@@ -804,7 +806,12 @@ class Component extends DCLogic {
         s.products.map((p, i) => this.renderProductConfig(p, i, data)),
         isPkg ? h("button", { onClick: () => this.addProduct(), disabled: s.products.length >= 4, style: { width: "100%", padding: "10px", borderRadius: "8px", border: "1px dashed #9ED3B4", background: "#EAF7F0", color: "#146b3d", fontWeight: 700, fontSize: "13px", opacity: s.products.length >= 4 ? .5 : 1 } }, "+ Agregar producto al paquete") : null,
         isPkg && s.products.length < 2 ? h("div", { style: { marginTop: "8px", font: "600 12px Nunito", color: "#C58A1A" } }, "El paquete requiere mínimo 2 productos.") : null,
-        !isVs ? this.productsTotalSummary(data) : null));
+        !isVs && s.stateName ? this.productsTotalSummary(data) : null));
+  }
+
+  // Aviso que sustituye a los precios del panel mientras no se elija el estado.
+  noStateNotice() {
+    return React.createElement("div", { style: { marginTop: "4px", padding: "11px 13px", borderRadius: "8px", background: "#FDF3E1", border: "1px solid #EBCB8B", font: "600 12px/1.4 Nunito", color: "#8A5A0F" } }, "Selecciona el estado del cliente (Sección 03) para ver el precio.");
   }
 
   // Resumen de totales (Individual y Paquete; no en VS): precio full (sin descuentos) de todos los
@@ -894,13 +901,13 @@ class Component extends DCLogic {
           h("span", null, total.coverage.toLocaleString("es-MX") + " " + unitLabel)),
         // Desglose: producto base (hasta 500) + bloques adicionales de 500,
         // igual que el motor los calcula por separado (customPackageMonthly).
-        h("div", { style: { display: "flex", justifyContent: "space-between", font: "500 11.5px Nunito", color: "#6B6B73", marginBottom: "3px" } },
+        !this.state.stateName ? null : h("div", { style: { display: "flex", justifyContent: "space-between", font: "500 11.5px Nunito", color: "#6B6B73", marginBottom: "3px" } },
           h("span", null, "Producto base"),
           h("span", null, U.money(total.baseMonthly))),
-        total.extraBlocks > 0 ? h("div", { style: { display: "flex", justifyContent: "space-between", font: "500 11.5px Nunito", color: "#6B6B73", marginBottom: "3px" } },
+        this.state.stateName && total.extraBlocks > 0 ? h("div", { style: { display: "flex", justifyContent: "space-between", font: "500 11.5px Nunito", color: "#6B6B73", marginBottom: "3px" } },
           h("span", null, total.extraBlocks + " bloque(s) adicional(es) de 500"),
           h("span", null, U.money(total.extrasMonthly))) : null,
-        h("div", { style: { display: "flex", justifyContent: "space-between", font: "700 12px Nunito", color: "#146b3d", marginTop: "5px" } },
+        !this.state.stateName ? null : h("div", { style: { display: "flex", justifyContent: "space-between", font: "700 12px Nunito", color: "#146b3d", marginTop: "5px" } },
           h("span", null, "Total mensual"),
           h("span", null, U.money(total.monthly)))) : null,
 
@@ -1034,7 +1041,7 @@ class Component extends DCLogic {
             h("div", { style: { flex: 1, minWidth: "120px" } }, this.field("Vigencia", this.select(p.promoPeriod, v => this.updateProduct(idx, { promoPeriod: v }), [{ value: "", label: "Seleccionar" }].concat(promoPeriodOpts)))))) : null),
 
       // Mini resumen de precio en vivo
-      this.miniPriceSummary(r, (p.monthlyPromoOn && p.period === "anual") || !!item.cfg.janPromo || p.promoOn),
+      !s.stateName ? this.noStateNotice() : this.miniPriceSummary(r, (p.monthlyPromoOn && p.period === "anual") || !!item.cfg.janPromo || p.promoOn),
       // Mostrar el descuento de zona en la tarjeta (independiente de Promoción).
       h("label", { style: { display: "flex", alignItems: "center", gap: "6px", marginTop: "10px", font: "600 12px Nunito", color: r.zoneDiscountPct > 0 ? "#2A2A2E" : "#A5A5AD" } },
             h("input", { type: "checkbox", disabled: !(r.zoneDiscountPct > 0), checked: !!p.showZoneDiscount && r.zoneDiscountPct > 0, onChange: e => this.updateProduct(idx, { showZoneDiscount: e.target.checked }) }),
@@ -1065,7 +1072,7 @@ class Component extends DCLogic {
 
         s.mode === "desbloqueo" ? null : h("button", { onClick: () => this.setState({ showBreakdown: !this.state.showBreakdown }), style: { width: "100%", marginTop: "8px", padding: "9px", borderRadius: "8px", border: "1px solid #D0D0D8", background: "#fff", color: "#6B6B73", fontWeight: 600, fontSize: "12px" } }, this.state.showBreakdown ? "Ocultar desglose del cálculo" : "Ver desglose del cálculo"),
 
-        this.state.showBreakdown && s.mode !== "desbloqueo" ? h("div", { style: { marginTop: "10px", padding: "14px", borderRadius: "10px", background: "#fff", border: "1px solid #E6E6EB", maxHeight: "280px", overflow: "auto" } },
+        this.state.showBreakdown && s.mode !== "desbloqueo" ? !s.stateName ? this.noStateNotice() : h("div", { style: { marginTop: "10px", padding: "14px", borderRadius: "10px", background: "#fff", border: "1px solid #E6E6EB", maxHeight: "280px", overflow: "auto" } },
           data.items.map((it, i) => h("div", { key: i, style: { marginBottom: i < data.items.length - 1 ? "16px" : 0 } },
             h("div", { style: { font: "800 12px Nunito", color: "#16763F", marginBottom: "7px" } }, "Producto " + (i + 1) + " — " + it.result.productName),
             it.result.calculationBreakdown.map((b, j) => h("div", { key: j, style: { font: "500 11.5px/1.65 Nunito", color: "#4A4A52", paddingLeft: "10px", borderLeft: "2px solid #E4F5EC", marginBottom: "3px" } }, b))))
@@ -1758,14 +1765,14 @@ class Component extends DCLogic {
       h("span", { style: { font: (o.strong ? "800 " : "700 ") + px(o.big ? 18 : 13) + " Nunito", color: o.valueColor || "#111", textDecoration: o.strike ? "line-through" : "none" } }, value)); };
     const listPrice = (r.zoneListPrice && r.zoneListPrice > r.finalPrice) ? r.zoneListPrice : r.originalPrice;
     const discPct = listPrice > 0 ? Math.round((listPrice - r.finalPrice) / listPrice * 100) : 0;
-    const hasDisc = discPct > 0;
+    const hasEstado = !!this.state.stateName, hasDisc = hasEstado && discPct > 0; // sin estado no se muestra precio
     const periodTxt = this.periodText(item, r);
     return h("div", { style: { position: "relative", marginTop: "auto", padding: px(14) + " " + px(18), background: "#fff", borderTop: "1px solid " + t.border } },
       row("Periodo", periodTxt, { valueColor: "#111" }),
       hasDisc ? row("Precio total con IVA", U.money(Math.round(listPrice * (1 + window.PC.config.iva))), { strike: true, valueColor: "#A5A5AD" }) : null,
       hasDisc ? row("Descuento", "−" + discPct + "%", { labelColor: "#1b8f51", valueColor: "#1b8f51" }) : null,
       h("div", { style: { height: "1px", background: "#E0E0E6", margin: px(7) + " 0" } }),
-      row("Precio final con IVA", U.money(r.finalPriceIVA), { strong: true, big: true, labelColor: "#146b3d", valueColor: "#1b8f51", mb: "0" }));
+      row("Precio final con IVA", U.money(hasEstado ? r.finalPriceIVA : null), { strong: true, big: true, labelColor: "#146b3d", valueColor: "#1b8f51", mb: "0" }));
   }
   // Ej. "4 × Destacados de cortesía · Bimestral"
   giftText(g) {
@@ -2176,6 +2183,7 @@ class Component extends DCLogic {
   }
 
   renderTotal(info, pkgPromo) {
+    if (!this.state.stateName) info = { finalConIVA: null }; // sin estado no se muestra precio
     const h = React.createElement, U = window.PC.utils;
     const row = (label, value, o) => { o = o || {}; return h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "18px", marginBottom: o.mb || "5px" } },
       h("span", { style: { font: "500 12px Nunito", color: o.labelColor || "#6B6B73" } }, label),
