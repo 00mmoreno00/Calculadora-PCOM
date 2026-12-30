@@ -26,7 +26,7 @@ window.PC.config = (function () {
     //   gift        -> 1 aviso de cortesía por cada "perAmount" pesos del precio final CON IVA.
     //                  El asesor puede bajar la cantidad en el panel, nunca subirla.
     //   extraMonths -> meses de servicio extra sin costo.
-    //   design      -> "invierno": tarjeta con nieve y muñeco de nieve.
+    //   design      -> "invierno": tarjeta con copos de nieve.
     //   logo        -> ruta de un logo para el recuadro de promo de la tarjeta ("" = sin logo).
     januaryPromos: {
       productId: "oportunidades",
@@ -37,7 +37,7 @@ window.PC.config = (function () {
       options: [
         { id: "ene1", name: "Promo 1", detail: "30% de descuento", pct: 30, design: "invierno" },
         { id: "ene2", name: "Promo 2", detail: "35% de descuento + 1 Destacado bimestral por cada $1,000", pct: 35, design: "invierno", gift: { productId: "destacados", period: "bimestral", perAmount: 1000 } },
-        { id: "ene3", name: "Promo3: EasyBroker", detail: "1 mes de servicio extra", pct: 0, extraMonths: 1, logo: "", logoAlt: "EasyBroker" }
+        { id: "ene3", name: "Promo3: EasyBroker", detail: "1 mes de servicio extra", pct: 0, extraMonths: 1, logo: "assets/easybroker-logo.png", logoAlt: "EasyBroker" }
       ]
     },
     // Bonificación de diciembre: solo Oportunidades Ilimitadas con periodo
