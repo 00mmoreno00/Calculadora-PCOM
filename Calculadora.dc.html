@@ -293,6 +293,8 @@ class Component extends DCLogic {
       monthlyPromoOn: false,
       // Promo de enero elegida (id en config.js › januaryPromos; "" = ninguna).
       januaryPromo: "",
+      // Destacados de cortesía que da el asesor (null = todos los que corresponden).
+      januaryGiftQty: null,
       // Bonificación de Dic (solo Oportunidades + Bimestral, sin descuento).
       decBonusOn: false,
       // Muestra "X% de descuento por zona" en el recuadro Promo de la tarjeta
@@ -540,7 +542,9 @@ class Component extends DCLogic {
     if (_inner) _inner.style.transform = "none";
     if (_outer) { _outer.style.height = "auto"; _outer.style.width = "820px"; }
     let canvas;
-    try { canvas = await window.html2canvas(node, { scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: node.scrollWidth }); }
+    // Con 3-4 productos las tarjetas se ensanchan al capturar: los fondos SVG deben seguir su ancho.
+    const onclone = (d) => { d.querySelectorAll("#pc-proposal svg[width='100%']").forEach(s => { s.style.width = "100%"; s.style.height = "100%"; }); };
+    try { canvas = await window.html2canvas(node, { scale: 2, backgroundColor: "#ffffff", useCORS: true, windowWidth: node.scrollWidth, onclone }); }
     catch (e) { _restore(); throw e; }
     _restore();
     const { jsPDF } = window.jspdf;
@@ -1013,8 +1017,11 @@ class Component extends DCLogic {
             h("div", null,
               h("div", { style: { font: "700 12.5px Nunito", color: "#2A2A2E" } }, o.name),
               h("div", { style: { font: "500 11px/1.35 Nunito", color: "#6B6B73", marginTop: "2px" } }, o.detail)),
-            this.toggleSwitch(on, () => this.updateProduct(idx, { januaryPromo: on ? "" : o.id }))),
-          g ? h("div", { style: { font: "700 11.5px Nunito", color: "#16763F", marginTop: "6px" } }, "Le corresponden: " + this.giftText(g)) : null);
+            this.toggleSwitch(on, () => this.updateProduct(idx, { januaryPromo: on ? "" : o.id, januaryGiftQty: null }))),
+          g ? h("div", { style: { display: "flex", alignItems: "center", gap: "8px", marginTop: "8px", font: "700 11.5px/1.35 Nunito", color: "#16763F" } },
+            h("input", { type: "number", min: "0", max: String(g.max), "aria-label": "Destacados de cortesía", style: Object.assign({}, this.st.input, { width: "72px", padding: "6px 8px", flex: "none" }), value: p.januaryGiftQty === "" ? "" : g.qty, placeholder: String(g.max),
+              onChange: e => { const v = e.target.value.replace(/\D/g, ""); this.updateProduct(idx, { januaryGiftQty: v === "" ? "" : Math.min(g.max, Number(v)) }); } }),
+            h("span", null, "Destacados de cortesía · Bimestral", h("span", { style: { display: "block", font: "500 11px Nunito", color: "#6B6B73" } }, "Le corresponden hasta " + g.max.toLocaleString("es-MX")))) : null);
       }),
 
       // Bonificación de Dic: solo Oportunidades Ilimitadas con periodo Bimestral.
@@ -1563,9 +1570,25 @@ class Component extends DCLogic {
   // La altura (minHeight) se sincroniza entre todas las tarjetas visibles
   // vía this.state.cardHeaderH (ver syncCardHeaderHeights) para que los
   // encabezados de toda la fila queden alineados.
-  cardHeader(r, t, meta, scale, hw, ds, dec) {
+  cardHeader(r, t, meta, scale, hw, ds, dec, win) {
     const h = React.createElement, s = scale || 1, px = (n) => this.px(n, s);
     const syncedH = this.state.cardHeaderH;
+    // win (promos de enero con design "invierno"): noche azul con pinos nevados y copos.
+    if (win) {
+      return h("div", {
+        ref: this.registerCardHeaderEl,
+        style: {
+          position: "relative", overflow: "hidden",
+          boxSizing: "border-box", display: "flex", flexDirection: "column",
+          padding: px(26) + " " + px(20) + " " + px(30),
+          minHeight: syncedH ? syncedH + "px" : px(128),
+          background: "linear-gradient(120deg,#0E3F58," + t.accent + ")", color: "#fff"
+        }
+      },
+        h("div", { key: "bg", "aria-hidden": "true", style: { position: "absolute", inset: 0, lineHeight: 0, pointerEvents: "none" }, dangerouslySetInnerHTML: { __html: this.snowHeadSvg() } }),
+        h("div", { key: "title", style: { position: "relative", margin: "0 0 " + px(6), font: "800 " + px(20) + "/1.15 Nunito" } }, r.productName),
+        h("div", { key: "tag", style: { position: "relative", font: "500 " + px(12) + "/1.35 Nunito", maxWidth: "88%" } }, meta.tagline));
+    }
     // dec (Bonificación de Dic): diseño "invierno botánico" (ramas, bayas, copos).
     if (dec) {
       return h("div", {
@@ -1700,6 +1723,7 @@ class Component extends DCLogic {
     const wn = ds && this.INVIERNO_PROMO_MES;
     const w = (kind, size, st) => this.wnDeco(kind, size * s, st);
     return h("div", { style: { position: "relative", padding: wn ? px(24) + " " + px(18) + " " + px(18) : ds ? px(31) + " " + px(18) + " " + px(22) : px(18) + " " + px(18) + " " + px(10), textAlign: "center", minHeight: px(120), display: "flex", flexDirection: "column", justifyContent: "center" } },
+      this.isWinterCard(item) ? h("div", { key: "snowman", "aria-hidden": "true", style: { position: "absolute", right: px(8), bottom: 0, width: px(82), height: px(96), lineHeight: 0, pointerEvents: "none" }, dangerouslySetInnerHTML: { __html: this.snowmanSvg() } }) : null,
       item.decBonus ? this.wnDeco("botCov", "100%", { top: px(14), left: 0, height: px(65), par: "xMidYMid meet", key: "bcov" }) : null,
       wn ? null : ds ? [
         dd("spark", { top: px(10), left: px(15), key: "s1" }),
@@ -1794,23 +1818,24 @@ class Component extends DCLogic {
     // Tarjeta "Descuento sobre descuento": zona + adicional en una sola línea
     // (ej. 65% + 50%), centrada y en negritas.
     const ds = this.isDiscountCard(item) && !item.decBonus;
+    const win = this.isWinterCard(item);
     const zonePct = Number(item.result.zoneDiscountPct) || 0;
-    if (ds) {
-      const extraPct = Number(c.monthlyPct) || 0, customPct = Number(c.customPct) || 0;
+    if (ds || win) {
+      const extraPct = Number(win ? c.janPromo.pct : c.monthlyPct) || 0, customPct = Number(c.customPct) || 0;
       const parts = (c.showZoneDiscount && zonePct > 0 ? [Math.round(zonePct) + "%"] : []).concat(extraPct > 0 ? [Math.round(extraPct) + "%"] : []).concat(c.promoOn && c.showDiscountPct && customPct > 0 ? [Math.round(customPct) + "%"] : []);
-      if (parts.length) rows.push(h("div", { key: "dsline", style: { font: (this.INVIERNO_PROMO_MES ? "800 27px/1.15 Nunito" : "800 16px Nunito"), color: this.INVIERNO_PROMO_MES ? "#39580c" : t.main, textAlign: "center" } }, parts.join(" + ")));
+      if (parts.length) rows.push(h("div", { key: "dsline", style: { font: (win || this.INVIERNO_PROMO_MES ? "800 27px/1.15 Nunito" : "800 16px Nunito"), color: !win && this.INVIERNO_PROMO_MES ? "#39580c" : t.main, textAlign: "center" } }, parts.join(" + ")));
     }
 
     // 2) Descuento de zona (solo se muestra; ya está aplicado en el precio)
-    if (!ds && c.showZoneDiscount && zonePct > 0) rows.push(h("div", { key: "zone", style: { font: "500 11px/1.35 Nunito", color: "#2A2A2E" } }, "+ " + Math.round(zonePct) + "% de descuento"));
+    if (!ds && !win && c.showZoneDiscount && zonePct > 0) rows.push(h("div", { key: "zone", style: { font: "500 11px/1.35 Nunito", color: "#2A2A2E" } }, "+ " + Math.round(zonePct) + "% de descuento"));
 
     // Promo de enero: % y avisos de cortesía (sin el nombre interno de la promo).
-    const janText = (key, txt) => rows.push(h("div", { key: key, style: { font: "500 11px/1.35 Nunito", color: "#2A2A2E" } }, txt));
-    if (c.janPromo && c.janPromo.pct > 0) janText("jan", "+ " + c.janPromo.pct + "% de descuento");
-    if (item.result.promoGift) janText("jangift", this.giftText(item.result.promoGift));
+    const janText = (key, txt) => rows.push(h("div", { key: key, style: { font: (win ? "700 12.5px" : "500 11px") + "/1.35 Nunito", color: win ? t.main : "#2A2A2E" } }, txt));
+    if (!win && c.janPromo && c.janPromo.pct > 0) janText("jan", "+ " + c.janPromo.pct + "% de descuento");
+    if (item.result.promoGift && item.result.promoGift.qty > 0) janText("jangift", (win ? "+ " : "") + this.giftText(item.result.promoGift));
 
     // 3) Descuento adicional (manual, botón "Promoción")
-    if (!ds && c.promoOn && c.showDiscountPct) {
+    if (!ds && !win && c.promoOn && c.showDiscountPct) {
       const pct = Number(c.customPct) || 0;
       if (pct > 0) rows.push(h("div", { key: "pct", style: { font: "500 11px/1.35 Nunito", color: "#2A2A2E" } }, "+ " + Math.round(pct) + "% de descuento"));
     }
@@ -1840,6 +1865,14 @@ class Component extends DCLogic {
     }
 
     if (!rows.length) return null;
+    // Promos de enero con diseño de invierno: panel hielo con nieve arriba y copos.
+    if (win) {
+      return h("div", { style: { position: "relative", margin: "2px 18px 16px" } },
+        h("div", { style: { position: "relative", overflow: "hidden", boxSizing: "border-box", borderRadius: "12px", border: "1px solid " + t.border, background: "linear-gradient(115deg,#dff2fb,#f5fbfe 52%,#dff2fb)", padding: "20px 10px 12px", textAlign: "center" } },
+          h("div", { key: "sn", "aria-hidden": "true", style: { position: "absolute", inset: 0, lineHeight: 0, pointerEvents: "none" }, dangerouslySetInnerHTML: { __html: this.snowOfferSvg() } }),
+          h("div", { key: "lg", style: { position: "relative", font: "700 12px Nunito", color: t.main } }, "Aprovecha un descuento del:"),
+          h("div", { key: "rows", style: { position: "relative", marginTop: "4px", display: "flex", flexDirection: "column", gap: "6px" } }, rows)));
+    }
     // Diseño de temporada (tarjeta_navidad_sin_borde.html): panel verde pastel
     // con listones a los lados y destellos.
     if (ds && this.INVIERNO_PROMO_MES) {
@@ -1854,7 +1887,51 @@ class Component extends DCLogic {
       h("span", { style: { color: t.chip, fontWeight: 800, fontSize: "13px" } }, "★"),
       h("div", { style: { flex: 1 } },
         h("div", { style: { font: "800 11px Nunito", color: t.main, textAlign: ds ? "center" : "left" } }, ds ? "Aprovecha un descuento del:" : "¡Promoción exclusiva!"),
-        h("div", { style: { marginTop: "2px", display: "flex", flexDirection: "column", gap: "6px" } }, rows)));
+        h("div", { style: { marginTop: "2px", display: "flex", flexDirection: "column", gap: "6px" } }, rows)),
+      c.janPromo && c.janPromo.logo ? h("img", { src: c.janPromo.logo, alt: c.janPromo.logoAlt || "", style: { flex: "none", alignSelf: "center", width: "96px", height: "auto" } }) : null);
+  }
+
+  // ===================== INVIERNO (promos de enero con design "invierno") =====================
+  isWinterCard(item) {
+    return !!(item && item.cfg && item.cfg.janPromo && item.cfg.janPromo.design === "invierno");
+  }
+  // Copo de nieve centrado en x,y con radio r. Todo en cadenas SVG para que html2canvas lo pinte igual en el PDF.
+  snowFlake(x, y, r, color, op) {
+    let d = "";
+    for (let i = 0; i < 6; i++) d += "<g transform=\"rotate(" + i * 60 + ")\"><path d=\"M0 0V-10M0 -6L-3 -9M0 -6L3 -9\"/></g>";
+    return "<g transform=\"translate(" + x + " " + y + ") scale(" + r / 10 + ")\" fill=\"none\" stroke=\"" + color + "\" stroke-width=\"1.5\" stroke-linecap=\"round\" opacity=\"" + op + "\">" + d + "</g>";
+  }
+  // Encabezado: pinos nevados, copos y nieve al pie.
+  snowHeadSvg() {
+    let g = "";
+    [[352, 156, .8, .45], [396, 154, 1.35, .7], [446, 156, 1.05, .6], [490, 154, 1.5, .8]].forEach(a => {
+      g += "<g transform=\"translate(" + a[0] + " " + a[1] + ") scale(" + a[2] + ")\" opacity=\"" + a[3] + "\"><path d=\"M0 -66L-13 -44H-7L-19 -24H-11L-25 0H25L11 -24H19L7 -44H13Z\" fill=\"#2F7F9F\"/><path d=\"M0 -66L-13 -44Q-6 -49 0 -45Q6 -49 13 -44ZM-7 -44L-19 -24Q-9 -30 0 -25Q9 -30 19 -24L7 -44Q0 -40 -7 -44Z\" fill=\"#E8F6FC\"/></g>";
+    });
+    [[26, 24, 9, .5], [250, 22, 8, .55], [376, 30, 10, .7], [424, 30, 7, .6], [474, 44, 12, .75], [190, 14, 5, .5], [118, 12, 6, .45]].forEach(a => { g += this.snowFlake(a[0], a[1], a[2], "#fff", a[3]); });
+    [[60, 12], [150, 24], [222, 18], [300, 14], [340, 18], [398, 56], [440, 16], [498, 20], [10, 70], [440, 62]].forEach((a, i) => { g += "<circle cx=\"" + a[0] + "\" cy=\"" + a[1] + "\" r=\"" + (i % 3 + 1.4) + "\" fill=\"#fff\" opacity=\".6\"/>"; });
+    g += "<path d=\"M0 146Q60 130 130 144T270 145T400 143T512 140V164H0Z\" fill=\"#BFE3F2\"/><path d=\"M0 152Q80 140 160 151T320 151T512 148V165H0Z\" fill=\"#fff\"/>";
+    return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 164\" preserveAspectRatio=\"none\" width=\"100%\" height=\"100%\">" + g + "</svg>";
+  }
+  // Recuadro de descuento: nieve en el borde superior y copos a los lados.
+  snowOfferSvg() {
+    let g = "<path d=\"M0 0H450V11Q436 24 420 13Q402 6 388 16Q370 26 350 13Q322 5 300 13Q282 20 262 11Q236 5 214 13Q194 22 172 12Q148 5 126 15Q108 25 90 13Q70 5 52 15Q32 25 16 14Q6 9 0 14Z\" fill=\"#fff\" stroke=\"#BFE3F2\" stroke-width=\"1.5\"/>";
+    [[52, 54, 14, .8], [94, 44, 7, .6], [22, 84, 7, .5], [398, 54, 14, .8], [356, 44, 7, .6], [430, 84, 7, .5]].forEach(a => { g += this.snowFlake(a[0], a[1], a[2], "#8CC8E8", a[3]); });
+    return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 450 110\" preserveAspectRatio=\"none\" width=\"100%\" height=\"100%\">" + g + "</svg>";
+  }
+  // Muñeco de nieve (sombrero, bufanda y brazos de rama).
+  snowmanSvg() {
+    const c = (x, y, r, f, s) => "<circle cx=\"" + x + "\" cy=\"" + y + "\" r=\"" + r + "\" fill=\"" + f + "\"" + (s ? " stroke=\"#9FCFE6\" stroke-width=\"1.6\"" : "") + "/>";
+    const rama = (d) => "<path d=\"" + d + "\" fill=\"none\" stroke=\"#7A5232\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>";
+    return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 140\" width=\"100%\" height=\"100%\" preserveAspectRatio=\"xMidYMax meet\">" +
+      "<defs><radialGradient id=\"smNieve\" cx=\".38\" cy=\".32\" r=\".8\"><stop offset=\".45\" stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#CFE9F6\"/></radialGradient></defs>" +
+      "<path d=\"M2 140Q14 124 36 128Q60 118 86 128Q106 124 118 140Z\" fill=\"#E3F3FA\"/>" +
+      rama("M38 82L15 64M22 69L19 58M20 68L10 70") + rama("M82 82L105 62M98 68L100 56M100 66L111 67") +
+      c(60, 104, 31, "url(#smNieve)", 1) + c(60, 52, 23, "url(#smNieve)", 1) +
+      "<path d=\"M40 69Q60 82 80 69L82 77Q60 91 38 77Z\" fill=\"#D64545\"/><path d=\"M71 78L83 75L88 100L77 103Z\" fill=\"#C23A3A\"/><path d=\"M77 98L87 95.500\" stroke=\"#fff\" stroke-width=\"2\"/>" +
+      "<path d=\"M42 33L39 8Q58 1 77 6L78 31Z\" fill=\"#155775\"/><path d=\"M41 27Q60 20 78 25L78 32L42 34Z\" fill=\"#D64545\"/><path d=\"M31 37Q58 25 89 32\" fill=\"none\" stroke=\"#0E3F58\" stroke-width=\"6\" stroke-linecap=\"round\"/>" +
+      c(52, 48, 2.7, "#22343D") + c(69, 47, 2.7, "#22343D") + c(46, 57, 3.6, "#F6C6C6") + c(76, 55, 3.6, "#F6C6C6") +
+      "<path d=\"M60 51L38 57Q50 59 61 57Z\" fill=\"#F08A2C\"/><path d=\"M53 63Q62 69 70 61\" fill=\"none\" stroke=\"#22343D\" stroke-width=\"2\" stroke-linecap=\"round\"/>" +
+      c(60, 96, 2.8, "#22343D") + c(60, 107, 2.8, "#22343D") + c(60, 118, 2.8, "#22343D") + "</svg>";
   }
 
   // ===================== BONIFICACIÓN DE DIC (Oportunidades, bimestral) =====================
@@ -2115,7 +2192,7 @@ class Component extends DCLogic {
     const hw = this.isHalloweenCard(item), ds = this.isDiscountCard(item);
     return h("div", { className: className, style: Object.assign({ position: "relative", display: "flex", flexDirection: "column", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 18px 30px -14px rgba(17,17,17,.4), 0 4px 12px -8px rgba(17,17,17,.2)" }, sizeStyle) },
       hw ? this.hwBottomDeco(scale) : null,
-      this.cardHeader(r, t, meta, scale, hw, ds, !!item.decBonus),
+      this.cardHeader(r, t, meta, scale, hw, ds, !!item.decBonus, this.isWinterCard(item)),
       this.cardValueBlock(item, r, t, meta, scale),
       this.cardBenefits(benefits, t, scale, !!item.decBonus),
       this.promoBox(item, t),
@@ -2169,7 +2246,7 @@ class Component extends DCLogic {
       return h("div", { style: { position: "relative", flex: 1, display: "flex", flexDirection: "column", border: "1px solid " + t.border, borderRadius: "14px", overflow: "hidden", background: "#fff", boxShadow: "0 4px 16px -10px rgba(17,17,17,.22)" } },
         hw ? this.hwBottomDeco(scale, 118) : null,
         h("div", { style: { padding: "7px", background: "#111", color: "#fff", textAlign: "center", font: "800 11px Nunito", letterSpacing: ".14em" } }, "OPCIÓN " + tag),
-        this.cardHeader(r, t, meta, scale, hw, ds, !!item.decBonus),
+        this.cardHeader(r, t, meta, scale, hw, ds, !!item.decBonus, this.isWinterCard(item)),
         this.cardValueBlock(item, r, t, meta, scale),
         this.cardBenefits(benefits, t, scale, !!item.decBonus),
         this.promoBox(item, t),

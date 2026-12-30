@@ -58,6 +58,11 @@ assert.strictEqual(ene('ene2').finalPrice, 4672);
 assert.strictEqual(ene('ene2').finalPriceIVA, 5420);
 assert.strictEqual(ene('ene2').promoGift.qty, 5); // 1 por cada $1,000 completos con IVA
 assert.strictEqual(ene('ene2').promoGift.period, 'bimestral');
+// La cantidad se puede bajar (hasta 0), nunca subir del máximo; el precio no cambia
+[[null, 5], ['', 5], ['3', 3], [0, 0], ['0', 0], [9, 5], [-2, 0]].forEach(([q, n]) => {
+  const x = ene('ene2', null, null, { januaryGiftQty: q });
+  assert.deepStrictEqual([x.promoGift.qty, x.promoGift.max, x.finalPriceIVA], [n, 5, 5420]);
+});
 ['Ciudad de México', 'Jalisco', 'Puebla'].forEach(e => {
   const base = ene('', null, e), p2 = ene('ene2', null, e);
   assert.ok(Math.abs(p2.finalPrice - base.finalPrice * 0.65) <= 1, e); // se suma al descuento de zona

@@ -208,7 +208,7 @@ window.PC.Cotizador = (function () {
   // ---------------- Cotización de un producto ----------------
   // p: producto tal como lo captura la UI { productId, period, eliteOption,
   //    oppOption, pkgOption, quantity, inventory, customPackages,
-  //    monthlyPromoOn, januaryPromo (id), promoOn, manualDiscountPct, ... }
+  //    monthlyPromoOn, januaryPromo (id), januaryGiftQty, promoOn, manualDiscountPct, ... }
   // ctx: { pc (productConfig), rows (filas del CSV), zone, stateName, mode,
   //        products (ids de todo el paquete), date, hoy (solo pruebas) }
   // -> { cfg, result, promoEval, csvInfo }
@@ -289,8 +289,10 @@ window.PC.Cotizador = (function () {
     const result = PE.computePrice(cfg, (p.promoOn && !isPriceEffect) ? promoEval.applied : null);
     // Promo de enero: cortesía según el precio final CON IVA y meses extra.
     const gift = janPromo && janPromo.gift;
-    const giftQty = gift ? Math.floor(result.finalPriceIVA / gift.perAmount) : 0;
-    result.promoGift = giftQty > 0 ? { qty: giftQty, productId: gift.productId, period: gift.period } : null;
+    const giftMax = gift ? Math.floor(result.finalPriceIVA / gift.perAmount) : 0;
+    // El asesor puede bajar la cantidad (januaryGiftQty; vacío = todos), nunca pasar del máximo.
+    const pedido = p.januaryGiftQty == null || p.januaryGiftQty === "" ? giftMax : Math.floor(Number(p.januaryGiftQty) || 0);
+    result.promoGift = giftMax > 0 ? { qty: Math.max(0, Math.min(giftMax, pedido)), max: giftMax, productId: gift.productId, period: gift.period } : null;
     result.promoExtraMonths = (janPromo && janPromo.extraMonths) || 0;
     result.productName = pc.name; // nombre configurable (admin)
     result.theme = pc.theme;      // tema configurable (admin)
