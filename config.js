@@ -18,7 +18,25 @@ window.PC.config = (function () {
     // Descuento único adicional (casilla "Promo del mes" de cada producto).
     // Se calcula sobre el precio ya con descuento de zona.
     // Solo aplica al producto indicado (productId) y en periodo anual.
-    monthlyPromo: { label: "Promo del mes", pct: 40, productId: "oportunidades" },
+    // Vigencia (YYYY-MM-DD, ambos dias incluidos): fuera de este rango el switch se oculta y no se aplica.
+    monthlyPromo: { label: "Promo del mes", pct: 40, productId: "oportunidades", startsAt: "2026-12-01", endsAt: "2026-12-31" },
+    // Promociones de enero: solo Oportunidades Ilimitadas anual, una a la vez.
+    // "name" y "detail" solo los ve el asesor en el panel, nunca el cliente.
+    //   pct         -> % de descuento sobre el precio ya con descuento de zona.
+    //   gift        -> 1 aviso de cortesía por cada "perAmount" pesos del precio final CON IVA.
+    //   extraMonths -> meses de servicio extra sin costo.
+    januaryPromos: {
+      productId: "oportunidades",
+      period: "anual",
+      // Vigencia (YYYY-MM-DD, ambos dias incluidos): fuera de este rango no se muestran ni se aplican.
+      startsAt: "2027-01-01",
+      endsAt: "2027-01-31",
+      options: [
+        { id: "ene1", name: "Promo 1", detail: "30% de descuento", pct: 30 },
+        { id: "ene2", name: "Promo 2", detail: "35% de descuento + 1 Destacado bimestral por cada $1,000", pct: 35, gift: { productId: "destacados", period: "bimestral", perAmount: 1000 } },
+        { id: "ene3", name: "Promo3: EasyBroker", detail: "1 mes de servicio extra", pct: 0, extraMonths: 1 }
+      ]
+    },
     // Bonificación de diciembre: solo Oportunidades Ilimitadas con periodo
     // Bimestral. No cambia el precio; agrega estos beneficios a la tarjeta.
     decemberBonus: {

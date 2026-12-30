@@ -36,6 +36,8 @@ Compatible con **GitHub Pages**.
 - **Precios:** `pricing-data.js`.
 - **Promociones del mes:** `promotions.js` (o el modo admin en la app).
 - **Asesores / bancos / textos / beneficios:** `config.js`.
+- **Promo del mes (% adicional):** `monthlyPromo` en `config.js`; solo se ofrece entre `startsAt` y `endsAt`.
+- **Promos de enero:** `januaryPromos` en `config.js` (descuento, Destacados de cortesía, meses extra y vigencia).
 - **Bonificación de Dic:** `decemberBonus` en `config.js`; solo se ofrece entre `startsAt` y `endsAt`.
 - **Desbloqueo de leads:** `leadUnlock` en `config.js` (precios sin IVA, textos y vigencia). Para verlo fuera de vigencia: `Calculadora.dc.html?admin=true`.
 

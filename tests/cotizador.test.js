@@ -10,8 +10,8 @@ const C = win.PC.Cotizador;
 const rows = [].concat(...fs.readdirSync(path.join(raiz, 'data/precios')).filter(f => f.endsWith('.csv'))
   .map(f => { const r = C.parseCSV(fs.readFileSync(path.join(raiz, 'data/precios', f), 'utf8')); assert.strictEqual(r.errors.length, 0, f + ': ' + JSON.stringify(r.errors)); return r.rows; }));
 const fecha = win.PC.utils.fromISO('2026-11-01');
-const cotiza = (p, estado) => C.calcularProducto(Object.assign({ period: 'mensual', quantity: 1, monthlyPromoOn: false, promoOn: false, manualDiscountPct: 0, customPackages: [] }, p),
-  { rows, zone: C.zonaDeEstado(estado), stateName: estado, mode: 'individual', date: fecha }).result;
+const cotiza = (p, estado, hoy) => C.calcularProducto(Object.assign({ period: 'mensual', quantity: 1, monthlyPromoOn: false, promoOn: false, manualDiscountPct: 0, customPackages: [] }, p),
+  { rows, zone: C.zonaDeEstado(estado), stateName: estado, mode: 'individual', date: fecha, hoy: win.PC.utils.fromISO(hoy || '2026-12-15') }).result;
 
 let r = cotiza({ productId: 'oportunidades', oppOption: '10' }, 'Ciudad de México');
 assert.strictEqual(r.finalPrice, 599);
@@ -45,6 +45,34 @@ assert.strictEqual(cotiza({ productId: 'destacados', pkgOption: '50', inventory:
 const mensual = cotiza({ productId: 'oportunidades', oppOption: '10', period: 'anual' }, 'Ciudad de México').finalPrice;
 const conPromo = cotiza({ productId: 'oportunidades', oppOption: '10', period: 'anual', monthlyPromoOn: true }, 'Ciudad de México').finalPrice;
 assert.strictEqual(conPromo, Math.round(mensual * 0.6));
+// Vigencia: aplica hasta el 31/dic/2026 y se apaga sola el 1/ene/2027 (igual que Desbloqueo)
+const anualPromo = hoy => cotiza({ productId: 'oportunidades', oppOption: '10', period: 'anual', monthlyPromoOn: true }, 'Ciudad de México', hoy).finalPrice;
+assert.strictEqual(anualPromo('2026-12-31'), conPromo);
+assert.strictEqual(anualPromo('2027-01-01'), mensual);
+assert.strictEqual(win.PC.config.leadUnlock.endsAt, '2026-12-31');
+// Promos de enero: solo Oportunidades anual, del 1 al 31 de enero de 2027
+const ene = (id, hoy, estado, extra) => cotiza(Object.assign({ productId: 'oportunidades', oppOption: '10', period: 'anual', januaryPromo: id }, extra), estado || 'Ciudad de México', hoy || '2027-01-01');
+assert.strictEqual(ene('ene1').finalPrice, Math.round(mensual * 0.7));
+assert.strictEqual(ene('ene1').promoGift, null);
+assert.strictEqual(ene('ene2').finalPrice, 4672);
+assert.strictEqual(ene('ene2').finalPriceIVA, 5420);
+assert.strictEqual(ene('ene2').promoGift.qty, 5); // 1 por cada $1,000 completos con IVA
+assert.strictEqual(ene('ene2').promoGift.period, 'bimestral');
+['Ciudad de México', 'Jalisco', 'Puebla'].forEach(e => {
+  const base = ene('', null, e), p2 = ene('ene2', null, e);
+  assert.ok(Math.abs(p2.finalPrice - base.finalPrice * 0.65) <= 1, e); // se suma al descuento de zona
+  assert.strictEqual(p2.zoneDiscountPct, base.zoneDiscountPct);
+  assert.strictEqual((p2.promoGift || { qty: 0 }).qty, Math.floor(p2.finalPriceIVA / 1000));
+});
+assert.strictEqual(ene('ene3').finalPrice, mensual);
+assert.strictEqual(ene('ene3').promoExtraMonths, 1);
+assert.strictEqual(ene('ene1', '2027-01-31').finalPrice, Math.round(mensual * 0.7));
+['2026-12-31', '2027-02-01'].forEach(d => ['ene1', 'ene2', 'ene3'].forEach(id => {
+  const x = ene(id, d);
+  assert.deepStrictEqual([x.finalPrice, x.promoGift, x.promoExtraMonths], [mensual, null, 0]);
+}));
+assert.strictEqual(ene('ene2', null, null, { period: 'semestral' }).promoGift, null);
+assert.strictEqual(ene('ene2', null, null, { productId: 'prime', pkgOption: '1' }).promoGift, null);
 // La Promo del mes no aplica fuera del periodo anual
 const semestral = cotiza({ productId: 'oportunidades', oppOption: '10', period: 'semestral' }, 'Ciudad de México').finalPrice;
 assert.strictEqual(cotiza({ productId: 'oportunidades', oppOption: '10', period: 'semestral', monthlyPromoOn: true }, 'Ciudad de México').finalPrice, semestral);

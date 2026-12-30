@@ -291,6 +291,8 @@ class Component extends DCLogic {
       showDiscountPct: false,
       // Promo del mes (descuento adicional, solo periodo anual).
       monthlyPromoOn: false,
+      // Promo de enero elegida (id en config.js › januaryPromos; "" = ninguna).
+      januaryPromo: "",
       // Bonificación de Dic (solo Oportunidades + Bimestral, sin descuento).
       decBonusOn: false,
       // Muestra "X% de descuento por zona" en el recuadro Promo de la tarjeta
@@ -491,7 +493,7 @@ class Component extends DCLogic {
       // meses de regalo del periodo, ej. Promo 7 meses = paga 7, recibe 10).
       const start = window.PC.utils.fromISO(p.startDate);
       const extra = result.appliedPromotion ? (result.appliedPromotion.extraMonths || 0) : 0;
-      const bonusMonths = (window.PC.pricingData.PERIODS[p.period] || {}).bonusMonths || 0;
+      const bonusMonths = ((window.PC.pricingData.PERIODS[p.period] || {}).bonusMonths || 0) + result.promoExtraMonths;
       const end = start ? window.PC.utils.addMonths(start, result.months + extra + bonusMonths) : null;
       return { cfg, result, promoEval, validation, start, end, extraMonths: extra, bonusMonths, decBonus: this.isDecBonusOn(p) };
     });
@@ -975,11 +977,13 @@ class Component extends DCLogic {
         if (!window.PC.Cotizador.periodos(v).some(o => o.value === p.period)) patch.period = "anual";
         if (v !== DB.productId) patch.decBonusOn = false;
         if (v !== window.PC.config.monthlyPromo.productId) patch.monthlyPromoOn = false;
+        if (v !== window.PC.config.januaryPromos.productId) patch.januaryPromo = "";
         this.updateProduct(idx, patch);
       }, productOpts)),
       this.field("Periodo", this.select(p.period, v => {
         const patch = { period: v };
         if (v !== "anual") patch.monthlyPromoOn = false;
+        if (v !== window.PC.config.januaryPromos.period) patch.januaryPromo = "";
         if (v !== DB.period) patch.decBonusOn = false;
         this.updateProduct(idx, patch);
       }, periodOpts)),
@@ -990,9 +994,21 @@ class Component extends DCLogic {
 
       // Promo del mes (descuento adicional): independiente de "Promoción" y
       // solo disponible con periodo Anual.
-      (p.period === "anual" && p.productId === window.PC.config.monthlyPromo.productId) ? h("div", { style: { marginBottom: "13px", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "8px", border: "1px solid " + (p.monthlyPromoOn ? "#1b8f51" : "#D0D0D8"), background: p.monthlyPromoOn ? "#F3FBF6" : "#fff" } },
+      (window.PC.Cotizador.promoMesVigente() && p.period === "anual" && p.productId === window.PC.config.monthlyPromo.productId) ? h("div", { style: { marginBottom: "13px", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderRadius: "8px", border: "1px solid " + (p.monthlyPromoOn ? "#1b8f51" : "#D0D0D8"), background: p.monthlyPromoOn ? "#F3FBF6" : "#fff" } },
         h("span", { style: { font: "700 12.5px Nunito", color: "#2A2A2E" } }, window.PC.config.monthlyPromo.label + " (" + window.PC.config.monthlyPromo.pct + "% adicional)"),
         this.toggleSwitch(p.monthlyPromoOn, () => this.updateProduct(idx, { monthlyPromoOn: !p.monthlyPromoOn }))) : null,
+
+      // Promos de enero: solo una a la vez. El nombre es de uso interno.
+      window.PC.Cotizador.promosEnero(p).map(o => {
+        const on = p.januaryPromo === o.id, g = on ? r.promoGift : null;
+        return h("div", { key: o.id, style: { marginBottom: "13px", padding: "8px 12px", borderRadius: "8px", border: "1px solid " + (on ? "#1b8f51" : "#D0D0D8"), background: on ? "#F3FBF6" : "#fff" } },
+          h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" } },
+            h("div", null,
+              h("div", { style: { font: "700 12.5px Nunito", color: "#2A2A2E" } }, o.name),
+              h("div", { style: { font: "500 11px/1.35 Nunito", color: "#6B6B73", marginTop: "2px" } }, o.detail)),
+            this.toggleSwitch(on, () => this.updateProduct(idx, { januaryPromo: on ? "" : o.id }))),
+          g ? h("div", { style: { font: "700 11.5px Nunito", color: "#16763F", marginTop: "6px" } }, "Le corresponden: " + this.giftText(g)) : null);
+      }),
 
       // Bonificación de Dic: solo Oportunidades Ilimitadas con periodo Bimestral.
       // No cambia el precio; agrega sus beneficios a la tarjeta.
@@ -1018,7 +1034,7 @@ class Component extends DCLogic {
             h("div", { style: { flex: 1, minWidth: "120px" } }, this.field("Vigencia", this.select(p.promoPeriod, v => this.updateProduct(idx, { promoPeriod: v }), [{ value: "", label: "Seleccionar" }].concat(promoPeriodOpts)))))) : null),
 
       // Mini resumen de precio en vivo
-      this.miniPriceSummary(r, (p.monthlyPromoOn && p.period === "anual") || p.promoOn),
+      this.miniPriceSummary(r, (p.monthlyPromoOn && p.period === "anual") || !!item.cfg.janPromo || p.promoOn),
       // Mostrar el descuento de zona en la tarjeta (independiente de Promoción).
       h("label", { style: { display: "flex", alignItems: "center", gap: "6px", marginTop: "10px", font: "600 12px Nunito", color: r.zoneDiscountPct > 0 ? "#2A2A2E" : "#A5A5AD" } },
             h("input", { type: "checkbox", disabled: !(r.zoneDiscountPct > 0), checked: !!p.showZoneDiscount && r.zoneDiscountPct > 0, onChange: e => this.updateProduct(idx, { showZoneDiscount: e.target.checked }) }),
@@ -1751,6 +1767,11 @@ class Component extends DCLogic {
       h("div", { style: { height: "1px", background: "#E0E0E6", margin: px(7) + " 0" } }),
       row("Precio final con IVA", U.money(r.finalPriceIVA), { strong: true, big: true, labelColor: "#146b3d", valueColor: "#1b8f51", mb: "0" }));
   }
+  // Ej. "4 × Destacados de cortesía · Bimestral"
+  giftText(g) {
+    const C = window.PC.config, D = window.PC.pricingData;
+    return g.qty + " × " + ((C.productMeta[g.productId] || {}).name || g.productId) + " de cortesía · " + (D.PERIODS[g.period] || {}).label;
+  }
   // Único recuadro de promo de la tarjeta principal: agrupa TODA promo o
   // descuento activo del producto en un solo recuadro (nunca más de uno).
   // Orden fijo: 1) promo del mes (automática: Destacados/Prime),
@@ -1775,6 +1796,11 @@ class Component extends DCLogic {
 
     // 2) Descuento de zona (solo se muestra; ya está aplicado en el precio)
     if (!ds && c.showZoneDiscount && zonePct > 0) rows.push(h("div", { key: "zone", style: { font: "500 11px/1.35 Nunito", color: "#2A2A2E" } }, "+ " + Math.round(zonePct) + "% de descuento"));
+
+    // Promo de enero: % y avisos de cortesía (sin el nombre interno de la promo).
+    const janText = (key, txt) => rows.push(h("div", { key: key, style: { font: "500 11px/1.35 Nunito", color: "#2A2A2E" } }, txt));
+    if (c.janPromo && c.janPromo.pct > 0) janText("jan", "+ " + c.janPromo.pct + "% de descuento");
+    if (item.result.promoGift) janText("jangift", this.giftText(item.result.promoGift));
 
     // 3) Descuento adicional (manual, botón "Promoción")
     if (!ds && c.promoOn && c.showDiscountPct) {

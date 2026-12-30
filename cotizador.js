@@ -193,12 +193,24 @@ window.PC.Cotizador = (function () {
     return null;
   }
 
+  // ¿La promo (startsAt/endsAt de config.js) está vigente hoy?
+  function enVigencia(promo, hoy) {
+    const U = window.PC.utils, d = U.toISO(hoy || U.todayLocal());
+    return d >= promo.startsAt && d <= promo.endsAt;
+  }
+  function promoMesVigente(hoy) { return enVigencia(window.PC.config.monthlyPromo, hoy); }
+  // Promos de enero que se ofrecen hoy para ese producto y periodo ([] = ninguna).
+  function promosEnero(p, hoy) {
+    const JP = window.PC.config.januaryPromos;
+    return enVigencia(JP, hoy) && p.productId === JP.productId && p.period === JP.period ? JP.options : [];
+  }
+
   // ---------------- Cotización de un producto ----------------
   // p: producto tal como lo captura la UI { productId, period, eliteOption,
   //    oppOption, pkgOption, quantity, inventory, customPackages,
-  //    monthlyPromoOn, promoOn, manualDiscountPct, ... }
+  //    monthlyPromoOn, januaryPromo (id), promoOn, manualDiscountPct, ... }
   // ctx: { pc (productConfig), rows (filas del CSV), zone, stateName, mode,
-  //        products (ids de todo el paquete), date }
+  //        products (ids de todo el paquete), date, hoy (solo pruebas) }
   // -> { cfg, result, promoEval, csvInfo }
   function calcularProducto(p, ctx) {
     const PE = window.PC.PricingEngine, PR = window.PC.PromotionEngine;
@@ -241,20 +253,22 @@ window.PC.Cotizador = (function () {
       if (o && o.price != null && o.price !== "") baseOverride = Number(o.price);
     }
     const MP = window.PC.config.monthlyPromo;
-    const monthlyPct = (p.monthlyPromoOn && p.period === "anual" && (!MP.productId || MP.productId === p.productId)) ? MP.pct : 0;
+    const monthlyPct = (p.monthlyPromoOn && promoMesVigente(ctx.hoy) && p.period === "anual" && (!MP.productId || MP.productId === p.productId)) ? MP.pct : 0;
+    const janPromo = promosEnero(p, ctx.hoy).find(o => o.id === p.januaryPromo) || null;
+    const promoPct = janPromo ? janPromo.pct : monthlyPct;
     const cfg = {
       productId: p.productId, mode: mode, zone: ctx.zone || "CDMX_EDOMEX",
       period: p.period, eliteOption: p.eliteOption, oppOption: p.oppOption,
       inventory: p.inventory, quantity: p.quantity, pkgOption: p.pkgOption,
       customPackages: p.customPackages || [],
       // El % de la Promo del mes solo aplica en periodo anual.
-      // Descuento adicional del motor = Promo del mes (solo anual) combinada con el
+      // Descuento adicional del motor = Promo del mes o de enero (solo anual) combinada con el
       // % personalizado de "Promoción" (si está prendida).
       manualDiscountPct: (() => {
         const c = p.promoOn ? Math.max(0, Math.min(100, Number(p.manualDiscountPct) || 0)) : 0;
-        return Math.round((1 - (1 - monthlyPct / 100) * (1 - c / 100)) * 10000) / 100;
+        return Math.round((1 - (1 - promoPct / 100) * (1 - c / 100)) * 10000) / 100;
       })(),
-      monthlyPct: monthlyPct,
+      monthlyPct: monthlyPct, janPromo: janPromo,
       customPct: p.promoOn ? (Number(p.manualDiscountPct) || 0) : 0,
       showDiscountPct: p.showDiscountPct, showZoneDiscount: p.showZoneDiscount,
       promoOn: p.promoOn, promoQty: p.promoQty, promoProduct: p.promoProduct, promoPeriod: p.promoPeriod,
@@ -273,6 +287,11 @@ window.PC.Cotizador = (function () {
     const PRICE_EFFECTS = ["discount_pct", "discount_fixed", "fixed_price", "replace_price"];
     const isPriceEffect = !!(promoEval.applied && PRICE_EFFECTS.indexOf(promoEval.applied.effect.type) >= 0);
     const result = PE.computePrice(cfg, (p.promoOn && !isPriceEffect) ? promoEval.applied : null);
+    // Promo de enero: cortesía según el precio final CON IVA y meses extra.
+    const gift = janPromo && janPromo.gift;
+    const giftQty = gift ? Math.floor(result.finalPriceIVA / gift.perAmount) : 0;
+    result.promoGift = giftQty > 0 ? { qty: giftQty, productId: gift.productId, period: gift.period } : null;
+    result.promoExtraMonths = (janPromo && janPromo.extraMonths) || 0;
     result.productName = pc.name; // nombre configurable (admin)
     result.theme = pc.theme;      // tema configurable (admin)
     // Descuento de ZONA proveniente del CSV (precio de lista vs precio final).
@@ -301,7 +320,7 @@ window.PC.Cotizador = (function () {
   }
 
   return {
-    calcularDesbloqueo,
+    calcularDesbloqueo, promoMesVigente, promosEnero,
     parseCSV, csvRowFinal, cargarCatalogo, defaultCoverage, productConfig,
     productosDisponibles, periodos, zonaDeEstado, csvPeriodInfo, calcularProducto
   };
