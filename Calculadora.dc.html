@@ -247,8 +247,8 @@ class Component extends DCLogic {
     this.loadPriceCatalog();
   }
 
-  // Carga la fuente OFICIAL de precios: data/precios/index.json + sus CSV.
-  // Si algo falla, deja el catálogo vacío y la calculadora usa el fallback actual.
+  // Carga los CSV guardados desde el panel admin (data/precios/index.json), si hay.
+  // Los precios oficiales están en pricing-data.js y no dependen de esta descarga.
   loadPriceCatalog() {
     // Reutiliza la misma descarga que ya hace pricing-data.js (index.json +
     // CSV oficiales) en vez de volver a pedirla por su cuenta.
@@ -1219,12 +1219,12 @@ class Component extends DCLogic {
     this.setState({ csvDraft: { id: id, text: text, result: result } });
     this.flash(result.errors.length ? (result.errors.length + " error(es) en el CSV") : (result.rows.length + " fila(s) válidas ✓"));
   }
-  // Filas ya cargadas (del CSV oficial o de una sesión previa) para un producto.
+  // Precios vigentes de un producto (lista oficial o el CSV que la sustituye).
   csvRowsForProduct(id) {
     const pname = (this.pcfg(id).name || "").toLowerCase();
-    return (this._priceCatalogRows || []).filter(r => {
+    return window.PC.pricingData.catalogRows(this._priceCatalogRows).filter(r => {
       const rp = (r.producto || "").toLowerCase().trim();
-      return rp === pname || rp === String(id).toLowerCase();
+      return r.productId === id || rp === pname || rp === String(id).toLowerCase();
     });
   }
   // Reconstruye texto CSV a partir de filas ya parseadas (para mostrarlas en
@@ -1317,6 +1317,7 @@ class Component extends DCLogic {
       const feats = (this.pcfg(id).benefits) || [];
       const savedRows = this.csvRowsForProduct(id);
       const csv = savedRows.length ? { rows: savedRows, text: this.rowsToCsvText(savedRows) } : null;
+      const deLista = savedRows.some(r => r.productId); // sin CSV propio: precios de pricing-data.js
       const draft = (this.state.csvDraft && this.state.csvDraft.id === id) ? this.state.csvDraft : null;
       const text = draft ? draft.text : (csv ? csv.text : "");
       const result = draft ? draft.result : null;
@@ -1373,18 +1374,18 @@ class Component extends DCLogic {
             h("button", { onClick: () => addBenefit(id), style: addBtn }, "+ Agregar característica"))),
 
         // PRECIOS POR CSV
-        sectionBlock("Precios por CSV", "El CSV es la fuente principal de precios. Columnas: Producto, Oferta, Zona, Estados, Vigencia, PrecioBase, Descuento, PrecioFinal. Obligatorias: Producto, Oferta, Vigencia, PrecioFinal.",
+        sectionBlock("Precios por CSV", "Los precios oficiales están en pricing-data.js. Un CSV guardado aquí los sustituye para este producto en cualquier fecha, hasta eliminarlo. Columnas: Producto, Oferta, Zona, Estados, Vigencia, PrecioBase, Descuento, PrecioFinal. Obligatorias: Producto, Oferta, Vigencia, PrecioFinal.",
           h("div", null,
             h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center", marginBottom: "8px" } },
               h("label", { style: fileBtn }, this.icoUpload(), "Subir archivo CSV",
                 h("input", { type: "file", accept: ".csv,text/csv", style: { display: "none" }, onChange: e => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => this.setState({ csvDraft: { id: id, text: String(rd.result || ""), result: null } }); rd.readAsText(f); e.target.value = ""; } })),
-              csv ? h("span", { style: { font: "600 11.5px Nunito", color: "#146b3d" } }, "Guardado: " + csv.rows.length + " fila(s)") : h("span", { style: { font: "600 11.5px Nunito", color: "#A5A5AD" } }, "Sin CSV (se usa la lógica actual)")),
+              csv ? h("span", { style: { font: "600 11.5px Nunito", color: "#146b3d" } }, (deLista ? "Lista oficial vigente: " : "Guardado: ") + csv.rows.length + " fila(s)") : h("span", { style: { font: "600 11.5px Nunito", color: "#A5A5AD" } }, "Sin CSV (se usa la lógica actual)")),
             h("div", { style: { marginBottom: "8px", padding: "9px 11px", borderRadius: "8px", background: "#EEF4FF", border: "1px solid #C4D6F6", font: "600 11px/1.45 Nunito", color: "#1B4F9E" } }, "\"Guardar precios\" aplica el CSV al instante en esta sesión. Si conectaste la carpeta del proyecto (botón arriba), también se escribe en /data/precios/ y se registra en index.json para todo el equipo."),
             h("textarea", { value: text, onChange: e => this.setCsvText(id, e.target.value), spellCheck: false, placeholder: "Producto,Oferta,Zona,Estados,Vigencia,PrecioBase,Descuento,PrecioFinal\nElite,Hasta 300 propiedades,,,Mensual,8500,0,8500\nOportunidades Ilimitadas,Paquete 10,,,Mensual,599,0,599", style: { width: "100%", minHeight: "130px", padding: "11px", border: "1px solid #D0D0D8", borderRadius: "8px", font: "500 11.5px/1.55 ui-monospace, Menlo, monospace", color: "#2A2A2E", resize: "vertical" } }),
             h("div", { style: { display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "8px" } },
               h("button", { onClick: () => this.validateCsvDraft(id), style: { padding: "9px 15px", borderRadius: "8px", border: "1px solid #D0D0D8", background: "#fff", color: "#2A2A2E", font: "700 12.5px Nunito" } }, "Validar CSV"),
               h("button", { onClick: () => this.saveCsvDraft(id), disabled: hasErr, style: { padding: "9px 17px", borderRadius: "8px", border: "none", background: hasErr ? "#C9C9D2" : "#1b8f51", color: "#fff", font: "800 12.5px Nunito", boxShadow: hasErr ? "none" : "0 6px 18px -8px rgba(27,143,81,.6)" } }, "Guardar precios"),
-              csv ? h("button", { onClick: () => this.clearCsv(id), style: { padding: "9px 15px", borderRadius: "8px", border: "1px solid #EBB", background: "#FBEAEA", color: "#B02A30", font: "700 12.5px Nunito" } }, "Eliminar CSV") : null),
+              csv && !deLista ? h("button", { onClick: () => this.clearCsv(id), style: { padding: "9px 15px", borderRadius: "8px", border: "1px solid #EBB", background: "#FBEAEA", color: "#B02A30", font: "700 12.5px Nunito" } }, "Eliminar CSV") : null),
             hasErr ? h("div", { style: { marginTop: "10px", border: "1px solid #F0C9C9", background: "#FDF0F0", borderRadius: "8px", padding: "10px 12px" } },
               h("div", { style: { font: "800 12px Nunito", color: "#B02A30", marginBottom: "6px" } }, result.errors.length + " error(es) — corrige antes de guardar:"),
               h("div", { style: { display: "flex", flexDirection: "column", gap: "3px", maxHeight: "160px", overflow: "auto" } },
@@ -1400,7 +1401,7 @@ class Component extends DCLogic {
                 line("Vigencias detectadas", uniq("vigencia")));
             })() : null,
             (previewRows && previewRows.length) ? h("div", null,
-              h("div", { style: { font: "600 10px Nunito", letterSpacing: ".06em", textTransform: "uppercase", color: "#A5A5AD", margin: "14px 0 6px" } }, "Preview" + (previewSaved ? " (guardado)" : "")),
+              h("div", { style: { font: "600 10px Nunito", letterSpacing: ".06em", textTransform: "uppercase", color: "#A5A5AD", margin: "14px 0 6px" } }, "Preview" + (previewSaved ? (deLista ? " (lista oficial)" : " (guardado)") : "")),
               previewTable(previewRows),
               h("div", { style: { font: "500 10.5px Nunito", color: "#A5A5AD", marginTop: "6px" } }, "* Precio final calculado desde PrecioBase y Descuento.")) : null)),
 
@@ -1424,7 +1425,7 @@ class Component extends DCLogic {
           h("span", { style: { width: "28px", height: "28px", borderRadius: "7px", background: t.accent, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" } }, this.svgIcon(pc.icon, "#fff", 15)),
           h("div", null,
             h("div", { style: { font: "800 14px Nunito", color: "#111" } }, pc.name),
-            (() => { const n = this.csvRowsForProduct(id).length; return h("div", { style: { font: "600 10.5px Nunito", color: pc.disabled ? "#A5A5AD" : "#146b3d" } }, (pc.disabled ? "Oculto" : "Vigente") + (pc.custom ? " · personalizado" : "") + (n ? (" · CSV: " + n + " fila(s)") : " · sin CSV")); })())),
+            (() => { const n = this.csvRowsForProduct(id).length; return h("div", { style: { font: "600 10.5px Nunito", color: pc.disabled ? "#A5A5AD" : "#146b3d" } }, (pc.disabled ? "Oculto" : "Vigente") + (pc.custom ? " · personalizado" : "") + (n ? (" · Precios: " + n + " fila(s)") : " · sin precios")); })())),
         h("div", { style: { display: "flex", gap: "6px" } },
           h("button", { onClick: () => this.setState({ adminEditingId: id, csvDraft: null }), style: { padding: "7px 12px", borderRadius: "7px", border: "1px solid #D0D0D8", background: "#fff", color: "#2A2A2E", fontWeight: 700, fontSize: "12px" } }, "Editar"),
           h("button", { onClick: () => { if (!window.confirm("¿Eliminar \"" + pc.name + "\"? Ya no aparecerá en la calculadora.")) return; if (pc.custom) removeCustom(id); else patch(id, "removed", true); }, style: { padding: "7px 12px", borderRadius: "7px", border: "1px solid #EBB", background: "#FBEAEA", color: "#B02A30", fontWeight: 700, fontSize: "12px" } }, "Eliminar")));

@@ -20,11 +20,11 @@ Compatible con **GitHub Pages**.
 | `Calculadora.dc.html` | App: controlador de UI, render de la propuesta, exportación PDF y modo admin. |
 | `support.js` | Runtime que monta la app (no editar). |
 | `config.js` | **Configuración general editable**: empresa, IVA, asesores, estados, zonas, mapeo estado→zona, formas de pago, datos bancarios, textos legales, beneficios y metadatos por producto. |
-| `pricing-data.js` | **Tablas de precios reales** (Elite, Oportunidades, Destacados, Prime) y multiplicadores por periodo. |
+| `pricing-data.js` | **Listas de precios** (Elite, Oportunidades, Destacados, Prime), cada una con su fecha de inicio. Único lugar donde se cambian precios. |
 | `promotions.js` | **Catálogo de promociones** editable cada mes. |
 | `pricing-engine.js` | **Motor de precios** (separado de la UI): calcula precio base, regional, descuento y precio final. |
 | `promotion-engine.js` | **Motor de promociones**: decide qué promoción aplica. |
-| `cotizador.js` | Cotizador compartido (sin UI): lee los CSV de `data/precios/` y une motor de precios + promociones. |
+| `cotizador.js` | Cotizador compartido (sin UI): une listas de precios, motor de precios y promociones. |
 | `admin-fs.js` | Escritura de archivos fuente desde el modo admin (File System Access). |
 | `tests/cotizador.test.js` | Pruebas: `node tests/cotizador.test.js`. |
 | `validators.js` | Validaciones y control del botón de exportar. |
@@ -33,7 +33,7 @@ Compatible con **GitHub Pages**.
 | `_ds/` | Tokens y tipografía del sistema de diseño. |
 
 ## Actualizaciones frecuentes (sin tocar la lógica)
-- **Precios:** `pricing-data.js`.
+- **Precios:** `LISTAS_DE_PRECIOS` al inicio de `pricing-data.js`. Copia el último bloque, cambia `desde` y los precios (full price mensual, sin IVA). La zona, el periodo, las promos y el IVA se calculan solos.
 - **Promociones del mes:** `promotions.js` (o el modo admin en la app).
 - **Asesores / bancos / textos / beneficios:** `config.js`.
 - **Promo del mes (% adicional):** `monthlyPromo` en `config.js`; solo se ofrece entre `startsAt` y `endsAt`.
@@ -44,7 +44,7 @@ Compatible con **GitHub Pages**.
 ## Administración dentro de la app
 - **Persistencia en navegador desactivada.** La app NO usa localStorage/sessionStorage/
   IndexedDB. Todos los datos se leen siempre de los archivos fuente: asesores y
-  productos desde `config.js`, precios desde `data/precios/*.csv` y `pricing-data.js`,
+  productos desde `config.js`, precios desde `pricing-data.js` (o un CSV guardado en el modo admin, que sustituye al producto),
   y promociones desde `promotions.js`. Refrescar la página nunca recupera cambios
   previos guardados en el navegador.
 - Para actualizar datos, edita los archivos fuente correspondientes (ver tabla arriba).

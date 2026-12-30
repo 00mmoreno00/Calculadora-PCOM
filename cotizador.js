@@ -1,6 +1,6 @@
 /* ============================================================
    cotizador.js — COTIZADOR COMPARTIDO (sin UI, sin DOM, sin React).
-   Une los CSV oficiales de precios (data/precios/), el motor de precios y
+   Une las listas de precios (pricing-data.js), el motor de precios y
    el motor de promociones para cotizar UN producto. Lo usan la calculadora
    (Calculadora.dc.html) y Autogestión › Capturar: un solo lugar para
    cambiar cómo se calcula.
@@ -77,20 +77,21 @@ window.PC.Cotizador = (function () {
     return Math.round(b * (1 - d / 100));
   }
 
-  // Descarga data/precios/index.json y sus CSV desde baseUrl ("" = mismo sitio)
-  // y devuelve las filas válidas de todos. Si algo falla, devuelve [].
+  // Precios vigentes (pricing-data.js) más los CSV guardados en el panel admin
+  // (opcionales), leídos desde baseUrl ("" = mismo sitio). La usa Autogestión,
+  // que necesita recibir siempre las filas de precios.
   async function cargarCatalogo(baseUrl) {
     const base = baseUrl ? String(baseUrl).replace(/\/+$/, "") + "/" : "";
+    let csv = [];
     try {
       const r = await fetch(base + "data/precios/index.json");
       const idx = r.ok ? await r.json() : null;
-      if (!idx || !Array.isArray(idx.files)) return [];
-      const textos = await Promise.all(idx.files.map(f =>
+      const files = idx && Array.isArray(idx.files) ? idx.files : [];
+      const textos = await Promise.all(files.map(f =>
         fetch(base + f.file).then(x => x.ok ? x.text() : "").catch(() => "")));
-      return [].concat.apply([], textos.map(t => { const res = parseCSV(t); return res.errors.length ? [] : res.rows; }));
-    } catch (e) {
-      return [];
-    }
+      csv = [].concat.apply([], textos.map(t => { const res = parseCSV(t); return res.errors.length ? [] : res.rows; }));
+    } catch (e) { }
+    return window.PC.pricingData.catalogRows(csv);
   }
 
   // ---------------- Configuración de producto ----------------
@@ -148,7 +149,7 @@ window.PC.Cotizador = (function () {
   // Devuelve { final, base, discountPct } del renglón del CSV (o null). base y
   // discountPct reflejan el descuento de ZONA capturado en el CSV.
   function csvPeriodInfo(rowsSrc, pc, productId, offerLabel, period, zoneId, stateName) {
-    if (!rowsSrc || !rowsSrc.length) return null;
+    rowsSrc = window.PC.pricingData.catalogRows(rowsSrc);
     const pname = (pc.name || "").toLowerCase();
     const ol = String(offerLabel || "").toLowerCase().trim();
     const per = String(period || "").toLowerCase();
@@ -160,7 +161,7 @@ window.PC.Cotizador = (function () {
     const zoneTargets = [nz(zoneId), nz(zlabel)].filter(Boolean);
     const baseMatch = (r) => {
       const rp = (r.producto || "").toLowerCase().trim();
-      if (rp && rp !== pname && rp !== String(productId).toLowerCase()) return false;
+      if (rp && r.productId !== productId && rp !== pname && rp !== String(productId).toLowerCase()) return false;
       const ro = (r.oferta || "").toLowerCase().trim();
       if (ro && ol && ro !== ol) return false;
       return true;
