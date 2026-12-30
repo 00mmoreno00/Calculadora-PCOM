@@ -112,7 +112,6 @@ window.PC.config = (function () {
       { id: "a9", name: "Claudia Mariscal", email: "claudia.mariscal@propiedades.com", phone: "2205717681" },
       // Sin teléfono (phone: ""): la calculadora les pide su número al momento de usarla (no se guarda).
       { id: "a12", name: "Maribel Mena", email: "maribelmena@propiedades.com", phone: "" },
-      { id: "a13", name: "Sandra Olmedo", email: "sandraolmedo@propiedades.com", phone: "" },
       { id: "a14", name: "Leonardo Lechuga", email: "alfonsolechuga@propiedades.com", phone: "" },
       { id: "a15", name: "Jonathan Peralta", email: "jonathanperalta@tuhabi.mx", phone: "" }
     ],
